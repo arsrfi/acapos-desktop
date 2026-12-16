@@ -143,9 +143,13 @@ void main() {
       '/app/inventory',
       '/app/stock-card',
       '/app/stock-in',
+      '/app/opname',
       '/app/customers',
       '/app/suppliers',
       '/app/accounting',
+      '/app/accounting?tab=0',
+      '/app/accounting?tab=2',
+      '/app/accounting?tab=3',
       '/app/reports',
       '/app/users',
       '/app/printer',
@@ -166,6 +170,27 @@ void main() {
       await tester.pump(const Duration(milliseconds: 120));
       expect(tester.takeException(), isNull, reason: 'Exception pada rute $route');
     }
+
+    // 3b. Pastikan layout utama aman pada resolusi minimum 1366x768.
+    tester.view.physicalSize = const Size(1366, 768);
+    await tester.pump(const Duration(milliseconds: 120));
+    const compactRoutes = [
+      '/app/dashboard',
+      '/app/pos',
+      '/app/items',
+      '/app/inventory',
+      '/app/accounting?tab=3',
+      '/app/reports',
+      '/app/settings',
+    ];
+    for (final route in compactRoutes) {
+      router.go(route);
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 80)));
+      await tester.pump(const Duration(milliseconds: 120));
+      expect(tester.takeException(), isNull, reason: 'Overflow/exception pada resolusi 1366x768 rute $route');
+    }
+    tester.view.physicalSize = const Size(1440, 900);
+    await tester.pump(const Duration(milliseconds: 120));
 
     // 4. Uji login & tampilan Portal Pelanggan
     container.read(sessionProvider.notifier).logout();

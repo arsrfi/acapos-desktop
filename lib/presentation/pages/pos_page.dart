@@ -767,11 +767,22 @@ class _PosPageState extends ConsumerState<PosPage> {
                     _TotalRow(label: 'Pajak (${(_taxRateBp / 100).toStringAsFixed(_taxRateBp % 100 == 0 ? 0 : 2)}%)', value: Money.format(_tax), onTap: _editAdjustments),
                     if (_extraFee > 0) _TotalRow(label: 'Biaya tambahan', value: Money.format(_extraFee)),
                     Padding(padding: const EdgeInsets.symmetric(vertical: 5), child: Divider(color: context.cardBorder)),
-                    Row(children: [
-                      const Expanded(child: Text('GRAND TOTAL', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800, letterSpacing: 0.3))),
-                      Text(Money.format(_total < 0 ? 0 : _total), style: const TextStyle(fontSize: 21, fontWeight: FontWeight.w900, color: AppColors.primary, letterSpacing: -0.4)),
-                    ]),
-                    const SizedBox(height: 6),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(colors: [AppColors.primary.withValues(alpha: 0.1), AppColors.primary.withValues(alpha: 0.04)], begin: Alignment.centerLeft, end: Alignment.centerRight),
+                        borderRadius: BorderRadius.circular(9),
+                        border: Border.all(color: AppColors.primary.withValues(alpha: 0.18)),
+                      ),
+                      child: Row(children: [
+                        const Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                          Text('GRAND TOTAL', style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w800, letterSpacing: 0.8, color: AppColors.primary)),
+                          Text('Jumlah yang harus dibayar', style: TextStyle(fontSize: 10, color: AppColors.slate)),
+                        ])),
+                        FittedBox(fit: BoxFit.scaleDown, child: Text(Money.format(_total < 0 ? 0 : _total), style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w900, color: AppColors.primary, letterSpacing: -0.6))),
+                      ]),
+                    ),
+                    const SizedBox(height: 8),
                     Row(children: [
                       Expanded(child: OutlinedButton.icon(onPressed: _editAdjustments, icon: const Icon(Icons.tune, size: 15), label: const Text('Diskon / Pajak / Biaya', style: TextStyle(fontSize: 11.5)), style: OutlinedButton.styleFrom(padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 10)))),
                       const SizedBox(width: 6),

@@ -47,14 +47,21 @@ String _formatReportCell(String val, bool isNumeric) {
 }
 
 class AccountingPage extends ConsumerStatefulWidget {
-  const AccountingPage({super.key});
+  const AccountingPage({super.key, this.initialTab = 0});
+  final int initialTab;
 
   @override
   ConsumerState<AccountingPage> createState() => _AccountingPageState();
 }
 
 class _AccountingPageState extends ConsumerState<AccountingPage> {
-  int _tab = 0;
+  late int _tab = widget.initialTab;
+
+  @override
+  void didUpdateWidget(covariant AccountingPage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.initialTab != widget.initialTab) setState(() => _tab = widget.initialTab);
+  }
 
   @override
   Widget build(BuildContext context) {

@@ -47,7 +47,7 @@ GoRouter buildRouter(Ref ref, Listenable refresh) {
       GoRoute(path: '/login', builder: (context, state) => const LoginPage()),
       GoRoute(path: '/change-password', builder: (context, state) => const ChangePasswordPage()),
       ShellRoute(
-        builder: (context, state, child) => AppShell(location: state.matchedLocation, child: child),
+        builder: (context, state, child) => AppShell(location: state.uri.toString(), child: child),
         routes: [
           GoRoute(path: '/app/dashboard', builder: (c, s) => const DashboardPage()),
           GoRoute(path: '/app/portal', builder: (c, s) => const CustomerPortalPage()),
@@ -63,9 +63,13 @@ GoRouter buildRouter(Ref ref, Listenable refresh) {
           GoRoute(path: '/app/inventory', builder: (c, s) => const InventoryPage()),
           GoRoute(path: '/app/stock-card', builder: (c, s) => const StockCardPage()),
           GoRoute(path: '/app/stock-in', builder: (c, s) => const StockInPage()),
+          GoRoute(path: '/app/opname', builder: (c, s) => const StockInPage(initialType: AdjustmentTypes.opname)),
           GoRoute(path: '/app/customers', builder: (c, s) => const CustomersPage()),
           GoRoute(path: '/app/suppliers', builder: (c, s) => const SuppliersPage()),
-          GoRoute(path: '/app/accounting', builder: (c, s) => const AccountingPage()),
+          GoRoute(path: '/app/accounting', builder: (c, s) {
+            final tab = int.tryParse(s.uri.queryParameters['tab'] ?? '') ?? 0;
+            return AccountingPage(initialTab: tab.clamp(0, 3));
+          }),
           GoRoute(path: '/app/reports', builder: (c, s) => const ReportsPage()),
           GoRoute(path: '/app/settings', builder: (c, s) => const SettingsPage(initialSection: 'company')),
           GoRoute(path: '/app/users', builder: (c, s) => const SettingsPage(initialSection: 'users')),

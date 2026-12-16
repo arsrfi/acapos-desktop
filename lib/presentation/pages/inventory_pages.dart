@@ -331,13 +331,20 @@ class _AdjLine {
 }
 
 class StockInPage extends ConsumerStatefulWidget {
-  const StockInPage({super.key});
+  const StockInPage({super.key, this.initialType = AdjustmentTypes.opening});
+  final String initialType;
   @override
   ConsumerState<StockInPage> createState() => _StockInPageState();
 }
 
 class _StockInPageState extends ConsumerState<StockInPage> {
-  String _type = AdjustmentTypes.opening;
+  late String _type = widget.initialType;
+
+  @override
+  void didUpdateWidget(covariant StockInPage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.initialType != widget.initialType) setState(() => _type = widget.initialType);
+  }
   final _date = TextEditingController(text: Dates.today());
   final _ref = TextEditingController();
   final _note = TextEditingController();

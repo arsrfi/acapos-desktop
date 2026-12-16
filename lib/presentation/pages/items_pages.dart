@@ -31,7 +31,8 @@ class _ItemsPageState extends ConsumerState<ItemsPage> {
   List<Map<String, dynamic>> _types = [];
   List<Map<String, dynamic>> _brands = [];
   int? _typeFilter, _brandFilter;
-  bool _includeInactive = true;
+  String _stockFilter = 'all';
+  String _statusFilter = 'all';
   bool _loading = true;
   bool _busy = false;
   int _page = 1;
@@ -68,7 +69,7 @@ class _ItemsPageState extends ConsumerState<ItemsPage> {
       final list = await ref.read(masterRepoProvider).listItems(search: _search.text, typeId: _typeFilter, brandId: _brandFilter);
       if (!mounted) return;
       setState(() {
-        _items = _includeInactive ? list : list.where((e) => (e['is_active'] as int) == 1).toList();
+        _items = list;
         _loading = false;
       });
     } catch (e) {
@@ -189,11 +190,30 @@ class _ItemsPageState extends ConsumerState<ItemsPage> {
     if (done) await _load();
   }
 
+  String _stockState(Map<String, dynamic> m) {
+    if (m['stock_effect'] != StockEffects.inventory) return 'nonstock';
+    final qty = m['stock_qty'] as int;
+    final min = (m['min_stock'] as int?) ?? 0;
+    if (qty <= 0) return 'out';
+    if (qty <= min) return 'low';
+    return 'safe';
+  }
+
+  List<Map<String, dynamic>> get _filtered => _items.where((m) {
+    final state = _stockState(m);
+    final active = (m['is_active'] as int) == 1;
+    if (_stockFilter != 'all' && state != _stockFilter) return false;
+    if (_statusFilter == 'active' && !active) return false;
+    if (_statusFilter == 'inactive' && active) return false;
+    return true;
+  }).toList();
+
   @override
   Widget build(BuildContext context) {
     final s = ref.watch(sessionProvider);
     if (!s.can('item.view') && !s.can('item.manage')) return const AccessDenied();
-    final paged = pageSlice(_items, _page, _pageSize);
+    final filtered = _filtered;
+    final paged = pageSlice(filtered, _page, _pageSize);
     return Padding(
       padding: const EdgeInsets.fromLTRB(24, 20, 24, 20),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -218,7 +238,28 @@ class _ItemsPageState extends ConsumerState<ItemsPage> {
             items: [const DropdownMenuItem<int?>(value: null, child: Text('Semua merk', style: TextStyle(fontSize: 13))), ..._brands.map((b) => DropdownMenuItem<int?>(value: b['id'] as int, child: Text(b['name'].toString(), overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13))))],
             onChanged: (v) { setState(() { _brandFilter = v; _page = 1; }); _load(); },
           )),
-          FilterChip(label: const Text('Tampilkan nonaktif'), selected: _includeInactive, onSelected: (v) { setState(() => _includeInactive = v); _load(); }),
+          SizedBox(width: 160, child: DropdownButtonFormField<String>(
+            initialValue: _stockFilter, isExpanded: true, isDense: true,
+            decoration: const InputDecoration(labelText: 'Status stok'),
+            items: const [
+              DropdownMenuItem(value: 'all', child: Text('Semua stok', style: TextStyle(fontSize: 13))),
+              DropdownMenuItem(value: 'safe', child: Text('Aman', style: TextStyle(fontSize: 13))),
+              DropdownMenuItem(value: 'low', child: Text('Menipis', style: TextStyle(fontSize: 13))),
+              DropdownMenuItem(value: 'out', child: Text('Habis', style: TextStyle(fontSize: 13))),
+              DropdownMenuItem(value: 'nonstock', child: Text('Jasa / Paket', style: TextStyle(fontSize: 13))),
+            ],
+            onChanged: (v) => setState(() { _stockFilter = v ?? 'all'; _page = 1; }),
+          )),
+          SizedBox(width: 160, child: DropdownButtonFormField<String>(
+            initialValue: _statusFilter, isExpanded: true, isDense: true,
+            decoration: const InputDecoration(labelText: 'Status item'),
+            items: const [
+              DropdownMenuItem(value: 'all', child: Text('Semua status', style: TextStyle(fontSize: 13))),
+              DropdownMenuItem(value: 'active', child: Text('Aktif', style: TextStyle(fontSize: 13))),
+              DropdownMenuItem(value: 'inactive', child: Text('Nonaktif', style: TextStyle(fontSize: 13))),
+            ],
+            onChanged: (v) => setState(() { _statusFilter = v ?? 'all'; _page = 1; }),
+          )),
           if (_busy) const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)),
           IconButton(tooltip: 'Refresh', onPressed: _load, icon: const Icon(Icons.refresh, size: 19)),
         ]),
@@ -239,7 +280,15 @@ class _ItemsPageState extends ConsumerState<ItemsPage> {
                 DataCell(Text(m['unit_name'].toString())),
                 DataCell(MoneyText(m['buy_price'] as int)),
                 DataCell(MoneyText(m['sell_price'] as int, bold: true)),
-                DataCell(Text('${m['stock_qty']} ${m['unit_code']}', style: TextStyle(fontWeight: FontWeight.w700, color: (m['stock_qty'] as int) <= 0 && m['stock_effect'] == StockEffects.inventory ? AppColors.danger : null))),
+                DataCell(Builder(builder: (ctx) {
+                  final state = _stockState(m);
+                  final color = switch (state) { 'out' => AppColors.danger, 'low' => AppColors.warning, 'safe' => AppColors.success, _ => ctx.mutedColor };
+                  return Row(mainAxisSize: MainAxisSize.min, children: [
+                    Container(width: 7, height: 7, decoration: BoxDecoration(color: color, shape: BoxShape.circle)),
+                    const SizedBox(width: 6),
+                    Text(state == 'nonstock' ? '—' : '${m['stock_qty']} ${m['unit_code']}', style: TextStyle(fontWeight: FontWeight.w700, color: state == 'out' ? AppColors.danger : (state == 'low' ? AppColors.warning : null))),
+                  ]);
+                })),
                 DataCell(StatusChip(status: active ? 'ok' : 'draft', label: active ? 'Aktif' : 'Nonaktif')),
                 DataCell(Row(mainAxisSize: MainAxisSize.min, children: [
                   IconButton(tooltip: 'Edit', onPressed: s.can('item.manage') ? () async { final ok = await showItemFormDialog(context, ref, itemId: m['id'] as int); if (ok == true) await _load(); } : null, icon: const Icon(Icons.edit_outlined, size: 17)),
@@ -249,7 +298,7 @@ class _ItemsPageState extends ConsumerState<ItemsPage> {
             }).toList(),
           ))),
           Divider(height: 1, color: context.cardBorder),
-          PaginationBar(total: _items.length, page: _page, pageSize: _pageSize, onPage: (p) => setState(() => _page = p), onPageSize: (ps) => setState(() { _pageSize = ps; _page = 1; })),
+          PaginationBar(total: filtered.length, page: _page, pageSize: _pageSize, onPage: (p) => setState(() => _page = p), onPageSize: (ps) => setState(() { _pageSize = ps; _page = 1; })),
         ]))),
       ]),
     );
