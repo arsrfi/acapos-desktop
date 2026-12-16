@@ -1,0 +1,111 @@
+name: Build ACAPOS Windows EXE
+
+on:
+  push:
+    branches: [ main, master ]
+    tags: [ 'v*' ]
+  pull_request:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows:
+    name: Build Windows Desktop (.EXE & Installer)
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Ensure Windows Developer Mode (symlink support)
+        shell: pwsh
+        run: |
+          $regPath = "HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\AppModelUnlock"
+          if (-not (Test-Path $regPath)) { New-Item -Path $regPath -Force | Out-Null }
+          Set-ItemProperty -Path $regPath -Name "AllowDevelopmentWithoutDevLicense" -Value 1 -Type DWord -ErrorAction SilentlyContinue
+
+      - name: Setup Flutter Stable
+        uses: subosito/flutter-action@v2
+        with:
+          channel: 'stable'
+          flutter-version: '3.50.3'
+          cache: true
+
+      - name: Enable Windows Desktop & install dependencies
+        run: |
+          flutter --version
+          flutter config --enable-windows-desktop
+          flutter pub get
+
+      - name: Run static analysis
+        run: dart analyze
+
+      - name: Run backend & UI automated tests
+        run: flutter test
+
+      - name: Build Windows Release (.EXE)
+        run: flutter build windows --release
+
+      - name: Bundle VC++ Runtime, Portable ZIP & Windows Installer (.EXE)
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $releaseDir = "build\windows\x64\runner\Release"
+          if (-not (Test-Path "$releaseDir\ACAPOS.exe")) {
+            throw "ACAPOS.exe tidak ditemukan di $releaseDir"
+          }
+
+          # Sertakan DLL runtime Visual C++ agar ACAPOS.exe langsung berjalan di PC Windows bersih
+          foreach ($dll in @("vcruntime140.dll", "vcruntime140_1.dll", "msvcp140.dll")) {
+            $sysDll = Join-Path $env:SystemRoot "System32\$dll"
+            if ((Test-Path $sysDll) -and -not (Test-Path (Join-Path $releaseDir $dll))) {
+              Copy-Item $sysDll -Destination $releaseDir -Force
+            }
+          }
+
+          New-Item -ItemType Directory -Force -Path "dist\ACAPOS" | Out-Null
+          Copy-Item -Path "$releaseDir\*" -Destination "dist\ACAPOS" -Recurse -Force
+          Compress-Archive -Path "dist\ACAPOS" -DestinationPath "dist\ACAPOS-Windows-Portable-x64.zip" -Force
+
+          # Kompilasi Windows Setup Installer (.EXE) dengan Inno Setup
+          $iscc = "C:\Program Files (x86)\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) {
+            choco install innosetup -y --no-progress
+          }
+          & $iscc "installer\acapos_setup.iss"
+
+          Get-ChildItem "dist" -File | Select-Object Name, Length
+
+      - name: Upload Artifact - Windows Setup Installer (.EXE)
+        uses: actions/upload-artifact@v4
+        with:
+          name: ACAPOS-Setup-Installer-EXE
+          path: dist/ACAPOS-Setup-*.exe
+          if-no-files-found: error
+
+      - name: Upload Artifact - Windows Portable (.ZIP with ACAPOS.exe)
+        uses: actions/upload-artifact@v4
+        with:
+          name: ACAPOS-Windows-Portable-x64
+          path: dist/ACAPOS-Windows-Portable-x64.zip
+          if-no-files-found: error
+
+      - name: Publish GitHub Release (EXE & Portable ZIP)
+        if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || 'v1.0.0' }}
+          name: ACAPOS Desktop Windows (${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || 'v1.0.0' }})
+          body: |
+            ## ACAPOS — Advanced Cashier & Accounting Point of Sales (Windows 64-bit)
+            - **`ACAPOS-Setup-1.0.0-x64.exe`**: Installer resmi Windows 10/11 (64-bit) lengkap dengan shortcut Start Menu & Desktop.
+            - **`ACAPOS-Windows-Portable-x64.zip`**: Versi portable siap jalan — ekstrak lalu jalankan `ACAPOS\ACAPOS.exe`.
+            - **Login Default Database Baru**: Username `admin` / Password `admin` (wajib diganti saat login pertama).
+          files: |
+            dist/ACAPOS-Setup-*.exe
+            dist/ACAPOS-Windows-Portable-x64.zip
+          make_latest: true
+
