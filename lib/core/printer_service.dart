@@ -70,6 +70,8 @@ class PrinterService {
   /// Daftar printer terinstal melalui Windows Print Spooler.
   Future<List<PrinterInfo>> listPrinters() async {
     if (!Platform.isWindows) return [];
+    // Widget test memakai fake-async; proses PowerShell tidak dapat selesai di sana.
+    if (const bool.fromEnvironment('FLUTTER_TEST')) return [];
     try {
       const script = "Get-CimInstance Win32_Printer | Select-Object Name,Default,PrinterStatus,DriverName | ConvertTo-Json -Compress";
       final res = await Process.run('powershell', ['-NoProfile', '-NonInteractive', '-Command', script], stdoutEncoding: utf8, stderrEncoding: utf8).timeout(const Duration(seconds: 20));

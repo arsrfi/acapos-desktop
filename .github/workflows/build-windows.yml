@@ -94,11 +94,11 @@ jobs:
           if-no-files-found: error
 
       - name: Publish GitHub Release (EXE & Portable ZIP)
-        if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))
+        if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || 'v1.0.0' }}
-          name: ACAPOS Desktop Windows (${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || 'v1.0.0' }})
+          tag_name: ${{ github.ref_name }}
+          name: ACAPOS Desktop Windows (${{ github.ref_name }})
           body: |
             ## ACAPOS — Advanced Cashier & Accounting Point of Sales (Windows 64-bit)
             - **`ACAPOS-Setup-1.0.0-x64.exe`**: Installer resmi Windows 10/11 (64-bit) lengkap dengan shortcut Start Menu & Desktop.
