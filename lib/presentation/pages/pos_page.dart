@@ -823,7 +823,7 @@ class _ProductCard extends StatelessWidget {
               ItemThumb(path: imagePath, size: 44, radius: 8),
               const Spacer(),
               if (effect == StockEffects.service) const StatusChip(status: 'approved', label: 'Jasa')
-              else if (effect == StockEffects.bundle) const StatusChip(status: 'approved', label: 'Paket', color: Color(0xFF7C3AED))
+              else if (effect == StockEffects.bundle) const StatusChip(status: 'approved', label: 'Paket', color: AppColors.info)
               else if (out) const StatusChip(status: 'cancelled', label: 'Habis')
               else StatusChip(status: stock <= ((item['min_stock'] as int?) ?? 0) ? 'pending' : 'approved', label: 'Stok $stock', color: stock <= ((item['min_stock'] as int?) ?? 0) ? AppColors.warning : AppColors.success),
             ]),

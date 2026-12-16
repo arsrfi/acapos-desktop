@@ -182,7 +182,7 @@ class ReceiptPreview extends StatelessWidget {
             fontFamily: 'Consolas', fontFamilyFallback: const ['Courier New', 'monospace'],
             fontSize: l.big ? fontSize + 4.6 : fontSize,
             fontWeight: l.bold ? FontWeight.w800 : FontWeight.w400,
-            height: 1.28, color: const Color(0xFF111827),
+            height: 1.28, color: AppColors.textPrimary,
             letterSpacing: 0.05,
           ),
         ),
@@ -194,7 +194,7 @@ class ReceiptPreview extends StatelessWidget {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(4),
-        border: Border.all(color: const Color(0xFFD1D5DB)),
+        border: Border.all(color: AppColors.border),
         boxShadow: const [BoxShadow(color: Color(0x22000000), blurRadius: 14, offset: Offset(0, 5))],
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: children),
