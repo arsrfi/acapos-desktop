@@ -121,7 +121,7 @@ class _CustomerPortalPageState extends ConsumerState<CustomerPortalPage> {
             child: AppCard(
               padding: const EdgeInsets.all(24),
               child: Column(mainAxisSize: MainAxisSize.min, children: [
-                const Icon(Icons.person_pin_outlined, size: 48, color: AppColors.accent),
+                const Icon(Icons.person_pin_outlined, size: 48, color: AppColors.primary),
                 const SizedBox(height: 12),
                 Text('Halo, ${user?.fullName.isNotEmpty == true ? user!.fullName : user?.username ?? '-'}', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
                 const SizedBox(height: 6),
@@ -175,9 +175,9 @@ class _CustomerPortalPageState extends ConsumerState<CustomerPortalPage> {
         ),
         const SizedBox(height: 12),
         Row(children: [
-          Expanded(child: StatCard(title: 'Total Pembelian', value: Money.format(totalPurchase), subtitle: '${postedSales.length} transaksi', icon: Icons.shopping_bag_outlined, color: AppColors.accent)),
+          Expanded(child: StatCard(title: 'Total Pembelian', value: Money.format(totalPurchase), subtitle: '${postedSales.length} transaksi', icon: Icons.shopping_bag_outlined, color: AppColors.primary)),
           const SizedBox(width: 10),
-          Expanded(child: StatCard(title: 'Pesanan Saya', value: '${orders.length}', subtitle: '${orders.where((o) => !['completed', 'cancelled'].contains(o['status'])).length} pesanan aktif', icon: Icons.assignment_outlined, color: AppColors.navyLight)),
+          Expanded(child: StatCard(title: 'Pesanan Saya', value: '${orders.length}', subtitle: '${orders.where((o) => !['completed', 'cancelled'].contains(o['status'])).length} pesanan aktif', icon: Icons.assignment_outlined, color: AppColors.primaryLight)),
           const SizedBox(width: 10),
           Expanded(child: StatCard(title: 'Tagihan / Saldo Piutang', value: Money.format(receivable), subtitle: receivable > 0 ? 'Belum lunas' : 'Tidak ada tagihan', icon: Icons.receipt_long_outlined, color: receivable > 0 ? AppColors.danger : AppColors.success)),
           const SizedBox(width: 10),

@@ -157,8 +157,8 @@ class _StatsGrid extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cards = <Widget>[
-      StatCard(title: 'Penjualan', value: Money.format(data['sales_total'] as int), icon: Icons.payments_outlined, color: AppColors.accent, subtitle: '${data['sales_count']} transaksi'),
-      if (full) StatCard(title: 'Pembelian', value: Money.format(data['purchases_total'] as int), icon: Icons.local_shipping_outlined, color: AppColors.orange, subtitle: '${data['purchase_count']} transaksi'),
+      StatCard(title: 'Penjualan', value: Money.format(data['sales_total'] as int), icon: Icons.payments_outlined, color: AppColors.primary, subtitle: '${data['sales_count']} transaksi'),
+      if (full) StatCard(title: 'Pembelian', value: Money.format(data['purchases_total'] as int), icon: Icons.local_shipping_outlined, color: AppColors.warning, subtitle: '${data['purchase_count']} transaksi'),
       if (full) StatCard(title: 'Keuntungan Kotor', value: Money.format(data['gross_profit'] as int), icon: Icons.trending_up_rounded, color: AppColors.success, subtitle: 'Penjualan bersih - HPP'),
       StatCard(title: 'Jumlah Item', value: Qty.format(data['item_count'] as int), icon: Icons.inventory_2_outlined, color: const Color(0xFF7C3AED)),
       StatCard(title: 'Pelanggan', value: Qty.format(data['customer_count'] as int), icon: Icons.people_outline, color: const Color(0xFF0891B2)),
@@ -187,8 +187,8 @@ class _ChartCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final rows = (data['chart'] as List).cast<Map<String, dynamic>>();
     final series = <(String, Color, List<double>)>[
-      ('Penjualan', AppColors.accent, rows.map((r) => (r['sales'] as int) / 100).toList()),
-      if (full) ('Pembelian', AppColors.orange, rows.map((r) => (r['purchases'] as int) / 100).toList()),
+      ('Penjualan', AppColors.primary, rows.map((r) => (r['sales'] as int) / 100).toList()),
+      if (full) ('Pembelian', AppColors.warning, rows.map((r) => (r['purchases'] as int) / 100).toList()),
       if (full) ('Laba Kotor', AppColors.success, rows.map((r) => (r['profit'] as int) / 100).toList()),
     ];
     var maxVal = 0.0;

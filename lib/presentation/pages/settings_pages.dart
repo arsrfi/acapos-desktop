@@ -74,10 +74,10 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
         Wrap(spacing: 8, runSpacing: 8, children: [
           for (final t in available)
             Material(
-              color: _section == t.$1 ? AppColors.accent : context.cardBg,
+              color: _section == t.$1 ? AppColors.primary : context.cardBg,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(9),
-                side: BorderSide(color: _section == t.$1 ? AppColors.accent : context.cardBorder),
+                side: BorderSide(color: _section == t.$1 ? AppColors.primary : context.cardBorder),
               ),
               child: InkWell(
                 borderRadius: BorderRadius.circular(9),
@@ -654,7 +654,7 @@ class _UsersAndPermissionsSectionState extends ConsumerState<_UsersAndPermission
                 Padding(
                   padding: const EdgeInsets.fromLTRB(20, 15, 12, 12),
                   child: Row(children: [
-                    const Icon(Icons.person_add_alt_1_outlined, size: 21, color: AppColors.accent),
+                    const Icon(Icons.person_add_alt_1_outlined, size: 21, color: AppColors.primary),
                     const SizedBox(width: 8),
                     Expanded(child: Text(row == null ? 'Tambah Pengguna Baru' : 'Edit Pengguna', style: const TextStyle(fontSize: 16.5, fontWeight: FontWeight.w800))),
                     IconButton(onPressed: () => Navigator.pop(ctx), icon: const Icon(Icons.close, size: 20)),
@@ -796,7 +796,7 @@ class _UsersAndPermissionsSectionState extends ConsumerState<_UsersAndPermission
               Padding(
                 padding: const EdgeInsets.fromLTRB(20, 15, 12, 12),
                 child: Row(children: [
-                  const Icon(Icons.admin_panel_settings_outlined, size: 21, color: AppColors.accent),
+                  const Icon(Icons.admin_panel_settings_outlined, size: 21, color: AppColors.primary),
                   const SizedBox(width: 8),
                   Expanded(
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -952,7 +952,7 @@ class _UsersAndPermissionsSectionState extends ConsumerState<_UsersAndPermission
                         if (canUsers)
                           IconButton(tooltip: 'Reset Password', onPressed: () => _resetPassword(u), icon: const Icon(Icons.lock_reset_outlined, size: 18, color: AppColors.warning)),
                         if (canRoles)
-                          IconButton(tooltip: 'Override Permission Pengguna', onPressed: () => _editUserOverrides(u), icon: const Icon(Icons.admin_panel_settings_outlined, size: 18, color: AppColors.accent)),
+                          IconButton(tooltip: 'Override Permission Pengguna', onPressed: () => _editUserOverrides(u), icon: const Icon(Icons.admin_panel_settings_outlined, size: 18, color: AppColors.primary)),
                         if (canUsers && u['username'] != 'admin' && u['id'] != s.session?.user.id)
                           IconButton(tooltip: 'Hapus Pengguna', onPressed: () => _deleteUser(u), icon: const Icon(Icons.delete_outline, size: 17, color: AppColors.danger)),
                       ])),
@@ -1040,7 +1040,7 @@ class _UsersAndPermissionsSectionState extends ConsumerState<_UsersAndPermission
               return Padding(
                 padding: const EdgeInsets.only(bottom: 14),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(entry.key.toUpperCase(), style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w800, color: AppColors.accent, letterSpacing: 0.8)),
+                  Text(entry.key.toUpperCase(), style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w800, color: AppColors.primary, letterSpacing: 0.8)),
                   const SizedBox(height: 6),
                   Wrap(
                     spacing: 8,

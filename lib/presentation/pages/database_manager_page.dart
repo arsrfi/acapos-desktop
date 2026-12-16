@@ -54,7 +54,7 @@ class _DatabaseManagerPageState extends ConsumerState<DatabaseManagerPage> {
           TextField(controller: ctrl, autofocus: true, decoration: InputDecoration(labelText: 'Nama database / client', hintText: 'Contoh: Toko Maju Jaya', errorText: err), onSubmitted: (_) => Navigator.pop(ctx, ctrl.text.trim())),
           const SizedBox(height: 10),
           Container(padding: const EdgeInsets.all(10), decoration: BoxDecoration(color: ctx.softBg, borderRadius: BorderRadius.circular(8)), child: const Row(children: [
-            Icon(Icons.info_outline, size: 16, color: AppColors.accent),
+            Icon(Icons.info_outline, size: 16, color: AppColors.primary),
             SizedBox(width: 8),
             Expanded(child: Text('Akun default: admin / admin (wajib ganti password saat login pertama).', style: TextStyle(fontSize: 11.5))),
           ])),
@@ -207,7 +207,7 @@ class _DatabaseManagerPageState extends ConsumerState<DatabaseManagerPage> {
           if (MediaQuery.of(context).size.width >= 1050)
             Container(
               width: 380,
-              color: AppColors.navy,
+              color: AppColors.primary,
               padding: const EdgeInsets.fromLTRB(36, 46, 36, 34),
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 ClipRRect(borderRadius: BorderRadius.circular(18), child: Image.asset('assets/images/logo.png', width: 96, height: 96, fit: BoxFit.cover)),
@@ -271,7 +271,7 @@ class _DatabaseManagerPageState extends ConsumerState<DatabaseManagerPage> {
                             child: AppCard(
                               padding: const EdgeInsets.all(28),
                               child: Column(mainAxisSize: MainAxisSize.min, children: [
-                                const Icon(Icons.storage_rounded, size: 52, color: AppColors.accent),
+                                const Icon(Icons.storage_rounded, size: 52, color: AppColors.primary),
                                 const SizedBox(height: 12),
                                 const Text('Belum ada database', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
                                 const SizedBox(height: 6),
@@ -323,7 +323,7 @@ class _DatabaseCard extends StatelessWidget {
       padding: const EdgeInsets.all(16),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Container(width: 44, height: 44, decoration: BoxDecoration(color: AppColors.accent.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(10)), child: Icon(missing ? Icons.folder_off_outlined : Icons.storage_rounded, color: missing ? AppColors.danger : AppColors.accent)),
+          Container(width: 44, height: 44, decoration: BoxDecoration(color: AppColors.primary.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(10)), child: Icon(missing ? Icons.folder_off_outlined : Icons.storage_rounded, color: missing ? AppColors.danger : AppColors.primary)),
           const SizedBox(width: 12),
           Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Row(children: [
@@ -378,6 +378,6 @@ class _CardAction extends StatelessWidget {
     onPressed: onTap,
     icon: Icon(icon, size: 16),
     label: Text(label),
-    style: TextButton.styleFrom(foregroundColor: color ?? (context.isDark ? const Color(0xFF93C5FD) : AppColors.navy), padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 8)),
+    style: TextButton.styleFrom(foregroundColor: color ?? (context.isDark ? const Color(0xFF93C5FD) : AppColors.primary), padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 8)),
   );
 }

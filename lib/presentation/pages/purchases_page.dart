@@ -166,7 +166,7 @@ class _PurchasesPageState extends ConsumerState<PurchasesPage> {
     final result = await showDialog<Map<String, dynamic>?>(context: context, barrierDismissible: false, builder: (ctx) => StatefulBuilder(builder: (ctx, setSt) => Dialog(
       insetPadding: const EdgeInsets.all(20), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)), clipBehavior: Clip.antiAlias,
       child: ConstrainedBox(constraints: BoxConstraints(maxWidth: 760, maxHeight: MediaQuery.of(ctx).size.height * 0.9), child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Padding(padding: const EdgeInsets.fromLTRB(20, 15, 12, 12), child: Row(children: [const Icon(Icons.keyboard_return, size: 21, color: AppColors.accent), const SizedBox(width: 8), Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [const Text('Retur Pembelian', style: TextStyle(fontSize: 16.5, fontWeight: FontWeight.w800)), Text('${d['purchase']['number']} · ${d['purchase']['supplier_name']}', style: TextStyle(fontSize: 12, color: ctx.mutedColor))])), IconButton(onPressed: () => Navigator.pop(ctx), icon: const Icon(Icons.close, size: 20))])),
+        Padding(padding: const EdgeInsets.fromLTRB(20, 15, 12, 12), child: Row(children: [const Icon(Icons.keyboard_return, size: 21, color: AppColors.primary), const SizedBox(width: 8), Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [const Text('Retur Pembelian', style: TextStyle(fontSize: 16.5, fontWeight: FontWeight.w800)), Text('${d['purchase']['number']} · ${d['purchase']['supplier_name']}', style: TextStyle(fontSize: 12, color: ctx.mutedColor))])), IconButton(onPressed: () => Navigator.pop(ctx), icon: const Icon(Icons.close, size: 20))])),
         Divider(height: 1, color: ctx.cardBorder),
         Flexible(child: SingleChildScrollView(padding: const EdgeInsets.fromLTRB(20, 14, 20, 10), child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           for (final x in details) Builder(builder: (ctx) {
@@ -415,7 +415,7 @@ class _PurchaseFormDialogState extends ConsumerState<_PurchaseFormDialog> {
       actions: [OutlinedButton(onPressed: () => Navigator.pop(context), child: const Text('Tutup'))],
       child: Column(mainAxisSize: MainAxisSize.min, children: all.map((o) {
         final total = o['total_qty'] as int? ?? 0; final recv = o['received_qty'] as int? ?? 0;
-        return ListTile(dense: true, contentPadding: EdgeInsets.zero, leading: const CircleAvatar(radius: 15, backgroundColor: Color(0x1A2563EB), child: Icon(Icons.assignment_outlined, size: 16, color: AppColors.accent)),
+        return ListTile(dense: true, contentPadding: EdgeInsets.zero, leading: const CircleAvatar(radius: 15, backgroundColor: AppColors.primary, child: Icon(Icons.assignment_outlined, size: 16, color: AppColors.primary)),
           title: Text(o['number'].toString(), style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700)),
           subtitle: Text('${o['supplier_name']} · ${PurchaseOrderStatus.labels[o['status']]} · Diterima $recv / $total', style: TextStyle(fontSize: 11.5, color: context.mutedColor)),
           trailing: MoneyText(o['total'] as int, bold: true, size: 12.5),
@@ -503,7 +503,7 @@ class _PurchaseFormDialogState extends ConsumerState<_PurchaseFormDialog> {
         constraints: BoxConstraints(maxWidth: 1080, maxHeight: MediaQuery.of(context).size.height * 0.94),
         child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Padding(padding: const EdgeInsets.fromLTRB(20, 14, 12, 12), child: Row(children: [
-            const Icon(Icons.add_shopping_cart_outlined, size: 21, color: AppColors.accent), const SizedBox(width: 8),
+            const Icon(Icons.add_shopping_cart_outlined, size: 21, color: AppColors.primary), const SizedBox(width: 8),
             Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               const Text('Buat Pembelian', style: TextStyle(fontSize: 16.5, fontWeight: FontWeight.w800)),
               if (_poNumber != null) Text('Dari Purchase Order $_poNumber · penerimaan sebagian didukung', style: TextStyle(fontSize: 12, color: context.mutedColor)),
@@ -537,7 +537,7 @@ class _PurchaseFormDialogState extends ConsumerState<_PurchaseFormDialog> {
                 SizedBox(width: 280, child: Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
                   Text('Subtotal ${Money.format(_subtotal)} · Diskon ${Money.format(_lineDiscount + _billDiscount)}', style: TextStyle(fontSize: 11.5, color: context.mutedColor)),
                   Text('Pajak ${Money.format(_tax)} · Biaya ${Money.format(_extraFee)}', style: TextStyle(fontSize: 11.5, color: context.mutedColor)),
-                  Row(mainAxisSize: MainAxisSize.min, children: [const Text('Grand Total  ', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800)), MoneyText(_total, size: 17, bold: true, color: AppColors.accent)]),
+                  Row(mainAxisSize: MainAxisSize.min, children: [const Text('Grand Total  ', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800)), MoneyText(_total, size: 17, bold: true, color: AppColors.primary)]),
                   Text('Dibayar ${Money.format(_paidAmount)} · Sisa hutang ${Money.format(_total - _paidAmount)}', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: _total - _paidAmount > 0 ? AppColors.danger : AppColors.success)),
                 ])),
                 SizedBox(width: double.infinity, child: LabeledField(label: 'Catatan', child: TextField(controller: _notes, style: const TextStyle(fontSize: 13), maxLines: 2))),
@@ -563,7 +563,7 @@ class _PurchaseFormDialogState extends ConsumerState<_PurchaseFormDialog> {
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
           Expanded(child: Text('${l.name} (${l.code})${l.maxQty != null ? ' · sisa PO ${l.maxQty} ${l.unit.name}' : ''}', style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w800))),
-          Text(Money.format(l.subtotal), style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w800, color: AppColors.accent)),
+          Text(Money.format(l.subtotal), style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w800, color: AppColors.primary)),
           IconButton(tooltip: 'Hapus', onPressed: () => setState(() => _lines.removeAt(i)), icon: const Icon(Icons.close, size: 17, color: AppColors.danger)),
         ]),
         Row(children: [

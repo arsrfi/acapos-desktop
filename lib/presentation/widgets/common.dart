@@ -128,7 +128,7 @@ class StatCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = color ?? AppColors.accent;
+    final c = color ?? AppColors.primary;
     return AppCard(
       onTap: onTap,
       padding: const EdgeInsets.all(14),
@@ -152,7 +152,7 @@ Color statusColor(String status) {
     case 'posted': case 'completed': case 'approved': case 'ok': case 'success': case 'settled': return AppColors.success;
     case 'partial': case 'pending': case 'processing': case 'sent': case 'draft': case 'held': return AppColors.warning;
     case 'cancelled': case 'rejected': case 'missing': case 'invalid': case 'failed': return AppColors.danger;
-    default: return AppColors.accent;
+    default: return AppColors.primary;
   }
 }
 
@@ -387,7 +387,7 @@ Future<bool> showConfirmDialog(BuildContext context, {required String title, req
     builder: (ctx) => AlertDialog(
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
       title: Row(children: [
-        Icon(danger ? Icons.warning_amber_rounded : Icons.help_outline, color: danger ? AppColors.danger : AppColors.accent, size: 22),
+        Icon(danger ? Icons.warning_amber_rounded : Icons.help_outline, color: danger ? AppColors.danger : AppColors.primary, size: 22),
         const SizedBox(width: 8),
         Expanded(child: Text(title, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800))),
       ]),

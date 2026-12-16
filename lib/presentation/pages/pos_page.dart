@@ -193,7 +193,7 @@ class _PosPageState extends ConsumerState<PosPage> {
             ]),
             const SizedBox(height: 12),
             LabeledField(label: 'Catatan item', child: TextField(controller: notesCtrl, decoration: const InputDecoration(hintText: 'Opsional'))),
-            if ((line.maxQty ?? 0) > 0) Padding(padding: const EdgeInsets.only(top: 9), child: Row(children: [const Icon(Icons.info_outline, size: 15, color: AppColors.accent), const SizedBox(width: 5), Text('Sisa pesanan maksimal: ${line.maxQty} ${line.unitName}', style: const TextStyle(fontSize: 12))])),
+            if ((line.maxQty ?? 0) > 0) Padding(padding: const EdgeInsets.only(top: 9), child: Row(children: [const Icon(Icons.info_outline, size: 15, color: AppColors.primary), const SizedBox(width: 5), Text('Sisa pesanan maksimal: ${line.maxQty} ${line.unitName}', style: const TextStyle(fontSize: 12))])),
             if (err != null) Padding(padding: const EdgeInsets.only(top: 9), child: Text(err!, style: const TextStyle(color: AppColors.danger, fontSize: 12.5))),
           ])),
           actions: [
@@ -261,7 +261,7 @@ class _PosPageState extends ConsumerState<PosPage> {
             for (final c in filtered)
               ListTile(
                 dense: true,
-                leading: CircleAvatar(radius: 15, backgroundColor: AppColors.accent.withValues(alpha: 0.12), child: Text((c['name'].toString()).characters.first.toUpperCase(), style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: AppColors.accent))),
+                leading: CircleAvatar(radius: 15, backgroundColor: AppColors.primary.withValues(alpha: 0.12), child: Text((c['name'].toString()).characters.first.toUpperCase(), style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: AppColors.primary))),
                 title: Text(c['name'].toString(), style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
                 subtitle: Text('${c['code']}${(c['phone'] ?? '').toString().isNotEmpty ? ' · ${c['phone']}' : ''}${(c['receivable_balance'] as int) > 0 ? ' · Piutang ${Money.format(c['receivable_balance'] as int)}' : ''}', style: TextStyle(fontSize: 11.5, color: ctx.mutedColor)),
                 trailing: (c['receivable_balance'] as int) > 0 ? const StatusChip(status: 'pending', label: 'Piutang') : null,
@@ -362,7 +362,7 @@ class _PosPageState extends ConsumerState<PosPage> {
           final total = data['total'] is int ? data['total'] as int : 0;
           return ListTile(
             dense: true, contentPadding: EdgeInsets.zero,
-            leading: const CircleAvatar(radius: 16, backgroundColor: Color(0x1A2563EB), child: Icon(Icons.pause_circle_outline, size: 19, color: AppColors.accent)),
+            leading: const CircleAvatar(radius: 16, backgroundColor: AppColors.primary, child: Icon(Icons.pause_circle_outline, size: 19, color: AppColors.primary)),
             title: Text(h['label'].toString(), style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700)),
             subtitle: Text('${data['customerName'] ?? 'Pelanggan Umum'} · $count item · ${Money.format(total)} · ${Dates.displayTimeStr(h['created_at'].toString())}', style: TextStyle(fontSize: 11.5, color: ctx.mutedColor)),
             trailing: Row(mainAxisSize: MainAxisSize.min, children: [
@@ -420,7 +420,7 @@ class _PosPageState extends ConsumerState<PosPage> {
           ? const EmptyState(icon: Icons.assignment_outlined, title: 'Tidak ada Sales Order siap dipenuhi', message: 'Setujui dan proses Sales Order terlebih dahulu.')
           : Column(mainAxisSize: MainAxisSize.min, children: orders.map((o) => ListTile(
               dense: true, contentPadding: EdgeInsets.zero,
-              leading: const CircleAvatar(radius: 16, backgroundColor: Color(0x1A2563EB), child: Icon(Icons.assignment_outlined, size: 18, color: AppColors.accent)),
+              leading: const CircleAvatar(radius: 16, backgroundColor: AppColors.primary, child: Icon(Icons.assignment_outlined, size: 18, color: AppColors.primary)),
               title: Text('${o['number']} · ${o['customer_name']}', style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700)),
               subtitle: Text('Terpenuhi ${Qty.format(o['fulfilled_qty'] as int)} / ${Qty.format(o['total_qty'] as int)} · Total ${Money.format(o['total'] as int)}', style: TextStyle(fontSize: 11.5, color: context.mutedColor)),
               trailing: StatusChip(status: o['status'].toString()),
@@ -713,11 +713,11 @@ class _PosPageState extends ConsumerState<PosPage> {
                 Padding(
                   padding: const EdgeInsets.fromLTRB(14, 12, 10, 8),
                   child: Row(children: [
-                    const Icon(Icons.shopping_cart_checkout_rounded, size: 19, color: AppColors.accent),
+                    const Icon(Icons.shopping_cart_checkout_rounded, size: 19, color: AppColors.primary),
                     const SizedBox(width: 7),
                     const Text('Keranjang', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800)),
                     const SizedBox(width: 7),
-                    Container(padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2), decoration: BoxDecoration(color: AppColors.accent.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(12)), child: Text('${_cart.fold<int>(0, (s, l) => s + l.qty)}', style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w800, color: AppColors.accent))),
+                    Container(padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2), decoration: BoxDecoration(color: AppColors.primary.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(12)), child: Text('${_cart.fold<int>(0, (s, l) => s + l.qty)}', style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w800, color: AppColors.primary))),
                     const Spacer(),
                     TextButton.icon(onPressed: _openShiftDialog, icon: Icon(_shiftId == null ? Icons.lock_open_rounded : Icons.lock_outline_rounded, size: 15, color: _shiftId == null ? AppColors.warning : AppColors.success), label: Text(_shiftId == null ? 'Buka Shift' : 'Shift Aktif', style: TextStyle(fontSize: 11.5, color: _shiftId == null ? AppColors.warning : AppColors.success, fontWeight: FontWeight.w700)), style: TextButton.styleFrom(padding: const EdgeInsets.symmetric(horizontal: 6))),
                     IconButton(tooltip: 'Kosongkan keranjang', onPressed: _cart.isEmpty ? null : _clearWithConfirm, icon: const Icon(Icons.delete_sweep_outlined, size: 19)),
@@ -731,7 +731,7 @@ class _PosPageState extends ConsumerState<PosPage> {
                       child: Container(
                         padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 7),
                         decoration: BoxDecoration(color: context.softBg, borderRadius: BorderRadius.circular(8)),
-                        child: Row(mainAxisSize: MainAxisSize.min, children: [const Icon(Icons.person_outline, size: 16, color: AppColors.accent), const SizedBox(width: 5), ConstrainedBox(constraints: const BoxConstraints(maxWidth: 190), child: Text(_customerName, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700))), const Icon(Icons.expand_more, size: 15)]),
+                        child: Row(mainAxisSize: MainAxisSize.min, children: [const Icon(Icons.person_outline, size: 16, color: AppColors.primary), const SizedBox(width: 5), ConstrainedBox(constraints: const BoxConstraints(maxWidth: 190), child: Text(_customerName, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700))), const Icon(Icons.expand_more, size: 15)]),
                       ),
                     ),
                     const SizedBox(width: 8),
@@ -769,7 +769,7 @@ class _PosPageState extends ConsumerState<PosPage> {
                     Padding(padding: const EdgeInsets.symmetric(vertical: 5), child: Divider(color: context.cardBorder)),
                     Row(children: [
                       const Expanded(child: Text('GRAND TOTAL', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800, letterSpacing: 0.3))),
-                      Text(Money.format(_total < 0 ? 0 : _total), style: const TextStyle(fontSize: 21, fontWeight: FontWeight.w900, color: AppColors.accent, letterSpacing: -0.4)),
+                      Text(Money.format(_total < 0 ? 0 : _total), style: const TextStyle(fontSize: 21, fontWeight: FontWeight.w900, color: AppColors.primary, letterSpacing: -0.4)),
                     ]),
                     const SizedBox(height: 6),
                     Row(children: [
@@ -784,7 +784,7 @@ class _PosPageState extends ConsumerState<PosPage> {
                         onPressed: _cart.isEmpty || _saving ? null : _openPayment,
                         icon: _saving ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white)) : const Icon(Icons.payments_rounded, size: 20),
                         label: Text(_saving ? 'Menyimpan transaksi...' : 'Bayar & Simpan  ·  ${Money.format(_total < 0 ? 0 : _total)}', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800)),
-                        style: FilledButton.styleFrom(backgroundColor: AppColors.accent),
+                        style: FilledButton.styleFrom(backgroundColor: AppColors.primary),
                       ),
                     ),
                   ]),
@@ -832,7 +832,7 @@ class _ProductCard extends StatelessWidget {
             Text('${item['code']}${(item['brand_name'] ?? '').toString().isNotEmpty ? ' · ${item['brand_name']}' : ''}', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 10.5, color: context.mutedColor)),
             const SizedBox(height: 2),
             Row(children: [
-              Expanded(child: FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Text(Money.format(item['sell_price'] as int), style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: AppColors.accent)))),
+              Expanded(child: FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Text(Money.format(item['sell_price'] as int), style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: AppColors.primary)))),
               Text('/ ${item['unit_name']}', style: TextStyle(fontSize: 10.5, color: context.mutedColor)),
             ]),
           ]),
@@ -1010,7 +1010,7 @@ class _PaymentDialogState extends State<_PaymentDialog> {
           Padding(
             padding: const EdgeInsets.fromLTRB(20, 16, 12, 14),
             child: Row(children: [
-              const Icon(Icons.payments_outlined, size: 22, color: AppColors.accent),
+              const Icon(Icons.payments_outlined, size: 22, color: AppColors.primary),
               const SizedBox(width: 8),
               const Expanded(child: Text('Pembayaran', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800))),
               IconButton(icon: const Icon(Icons.close, size: 20), onPressed: () => Navigator.pop(context)),
@@ -1023,7 +1023,7 @@ class _PaymentDialogState extends State<_PaymentDialog> {
               child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                 Container(
                   padding: const EdgeInsets.all(14),
-                  decoration: BoxDecoration(color: AppColors.navy, borderRadius: BorderRadius.circular(10)),
+                  decoration: BoxDecoration(color: AppColors.primary, borderRadius: BorderRadius.circular(10)),
                   child: Row(children: [
                     Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                       const Text('TOTAL TAGIHAN', style: TextStyle(color: Color(0xFFB8CCE4), fontSize: 10.5, fontWeight: FontWeight.w700, letterSpacing: 0.6)),
@@ -1106,7 +1106,7 @@ class _PaymentDialogState extends State<_PaymentDialog> {
               const Spacer(),
               OutlinedButton(onPressed: () => Navigator.pop(context), child: const Text('Batal')),
               const SizedBox(width: 8),
-              FilledButton.icon(onPressed: _submit, icon: const Icon(Icons.check_circle_outline, size: 18), label: const Text('Simpan Transaksi'), style: FilledButton.styleFrom(backgroundColor: AppColors.accent)),
+              FilledButton.icon(onPressed: _submit, icon: const Icon(Icons.check_circle_outline, size: 18), label: const Text('Simpan Transaksi'), style: FilledButton.styleFrom(backgroundColor: AppColors.primary)),
             ]),
           ),
         ]),

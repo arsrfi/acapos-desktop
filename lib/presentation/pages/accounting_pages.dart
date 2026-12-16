@@ -99,10 +99,10 @@ class _TabPill extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: active ? AppColors.accent : context.cardBg,
+      color: active ? AppColors.primary : context.cardBg,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(9),
-        side: BorderSide(color: active ? AppColors.accent : context.cardBorder),
+        side: BorderSide(color: active ? AppColors.primary : context.cardBorder),
       ),
       child: InkWell(
         borderRadius: BorderRadius.circular(9),
@@ -675,7 +675,7 @@ class _ManualJournalDialogState extends ConsumerState<_ManualJournalDialog> {
           Padding(
             padding: const EdgeInsets.fromLTRB(20, 14, 12, 12),
             child: Row(children: [
-              const Icon(Icons.post_add_outlined, size: 21, color: AppColors.accent),
+              const Icon(Icons.post_add_outlined, size: 21, color: AppColors.primary),
               const SizedBox(width: 8),
               const Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -935,7 +935,7 @@ class _ChartOfAccountsTabState extends ConsumerState<_ChartOfAccountsTab> {
               Padding(
                 padding: const EdgeInsets.fromLTRB(20, 15, 12, 12),
                 child: Row(children: [
-                  const Icon(Icons.account_tree_outlined, size: 21, color: AppColors.accent),
+                  const Icon(Icons.account_tree_outlined, size: 21, color: AppColors.primary),
                   const SizedBox(width: 8),
                   Expanded(child: Text(row == null ? 'Tambah Akun Perkiraan' : 'Edit Akun Perkiraan', style: const TextStyle(fontSize: 16.5, fontWeight: FontWeight.w800))),
                   IconButton(onPressed: () => Navigator.pop(ctx), icon: const Icon(Icons.close, size: 20)),

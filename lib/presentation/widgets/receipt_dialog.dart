@@ -93,7 +93,7 @@ class _ReceiptDialogBodyState extends State<_ReceiptDialogBody> {
       Padding(
         padding: const EdgeInsets.fromLTRB(20, 15, 10, 12),
         child: Row(children: [
-          const Icon(Icons.receipt_long_outlined, size: 21, color: AppColors.accent),
+          const Icon(Icons.receipt_long_outlined, size: 21, color: AppColors.primary),
           const SizedBox(width: 8),
           Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text('Struk ${sale['number']}', style: const TextStyle(fontSize: 15.5, fontWeight: FontWeight.w800)),

@@ -58,7 +58,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
               width: 42 * MediaQuery.of(context).size.width / 100,
               constraints: const BoxConstraints(maxWidth: 620),
               decoration: const BoxDecoration(
-                gradient: LinearGradient(colors: [AppColors.navyDark, AppColors.navy, Color(0xFF173B6B)], begin: Alignment.topLeft, end: Alignment.bottomRight),
+                gradient: LinearGradient(colors: [AppColors.primary, AppColors.primary, Color(0xFF173B6B)], begin: Alignment.topLeft, end: Alignment.bottomRight),
               ),
               padding: const EdgeInsets.all(48),
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -94,9 +94,9 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                     const SizedBox(height: 18),
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-                      decoration: BoxDecoration(color: AppColors.accent.withValues(alpha: 0.08), borderRadius: BorderRadius.circular(10), border: Border.all(color: AppColors.accent.withValues(alpha: 0.22))),
+                      decoration: BoxDecoration(color: AppColors.primary.withValues(alpha: 0.08), borderRadius: BorderRadius.circular(10), border: Border.all(color: AppColors.primary.withValues(alpha: 0.22))),
                       child: Row(children: [
-                        const Icon(Icons.storage_rounded, size: 18, color: AppColors.accent),
+                        const Icon(Icons.storage_rounded, size: 18, color: AppColors.primary),
                         const SizedBox(width: 8),
                         Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                           Text('Database aktif', style: TextStyle(fontSize: 10.5, color: context.mutedColor, fontWeight: FontWeight.w600)),
@@ -269,7 +269,7 @@ class _ChangePasswordPageState extends ConsumerState<ChangePasswordPage> {
               AppCard(
                 padding: const EdgeInsets.all(22),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                  Container(width: 48, height: 48, decoration: BoxDecoration(color: (forced ? AppColors.warning : AppColors.accent).withValues(alpha: 0.12), borderRadius: BorderRadius.circular(12)), child: Icon(forced ? Icons.lock_reset_rounded : Icons.password_rounded, color: forced ? AppColors.warning : AppColors.accent, size: 26)),
+                  Container(width: 48, height: 48, decoration: BoxDecoration(color: (forced ? AppColors.warning : AppColors.primary).withValues(alpha: 0.12), borderRadius: BorderRadius.circular(12)), child: Icon(forced ? Icons.lock_reset_rounded : Icons.password_rounded, color: forced ? AppColors.warning : AppColors.primary, size: 26)),
                   const SizedBox(height: 12),
                   Text(forced ? 'Ganti Password Default' : 'Ubah Password', style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800)),
                   const SizedBox(height: 5),

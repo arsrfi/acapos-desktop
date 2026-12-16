@@ -423,7 +423,7 @@ class _ReportNavTile extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(bottom: 3),
       child: Material(
-        color: active ? AppColors.accent.withValues(alpha: 0.12) : Colors.transparent,
+        color: active ? AppColors.primary.withValues(alpha: 0.12) : Colors.transparent,
         borderRadius: BorderRadius.circular(8),
         child: InkWell(
           borderRadius: BorderRadius.circular(8),
@@ -431,7 +431,7 @@ class _ReportNavTile extends StatelessWidget {
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8.5),
             child: Row(children: [
-              Icon(icon, size: 17, color: active ? AppColors.accent : context.mutedColor),
+              Icon(icon, size: 17, color: active ? AppColors.primary : context.mutedColor),
               const SizedBox(width: 9),
               Expanded(
                 child: Text(
@@ -439,7 +439,7 @@ class _ReportNavTile extends StatelessWidget {
                   style: TextStyle(
                     fontSize: 12.5,
                     fontWeight: active ? FontWeight.w800 : FontWeight.w500,
-                    color: active ? AppColors.accent : null,
+                    color: active ? AppColors.primary : null,
                   ),
                 ),
               ),

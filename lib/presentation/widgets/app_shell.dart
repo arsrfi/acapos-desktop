@@ -94,7 +94,7 @@ class _AppShellState extends ConsumerState<AppShell> {
         : _navItems.where((i) => i.permissions == null || i.permissions!.any(session.can)).toList();
     final now = Dates.now();
     final dark = context.isDark;
-    final sidebarColor = dark ? const Color(0xFF0D1626) : AppColors.navy;
+    final sidebarColor = dark ? const Color(0xFF0D1626) : AppColors.primary;
 
     return Scaffold(
       body: Row(children: [
@@ -134,7 +134,7 @@ class _AppShellState extends ConsumerState<AppShell> {
               padding: const EdgeInsets.all(10),
               decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.06), borderRadius: BorderRadius.circular(10)),
               child: Row(children: [
-                CircleAvatar(radius: 16, backgroundColor: AppColors.orange.withValues(alpha: 0.9),
+                CircleAvatar(radius: 16, backgroundColor: AppColors.warning.withValues(alpha: 0.9),
                     child: Text((session.user.fullName.isNotEmpty ? session.user.fullName : session.user.username).characters.first.toUpperCase(),
                         style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 13))),
                 const SizedBox(width: 8),
@@ -163,7 +163,7 @@ class _AppShellState extends ConsumerState<AppShell> {
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                 decoration: BoxDecoration(color: context.softBg, borderRadius: BorderRadius.circular(8), border: Border.all(color: context.cardBorder)),
                 child: Row(mainAxisSize: MainAxisSize.min, children: [
-                  const Icon(Icons.storage_rounded, size: 15, color: AppColors.accent),
+                  const Icon(Icons.storage_rounded, size: 15, color: AppColors.primary),
                   const SizedBox(width: 6),
                   ConstrainedBox(constraints: const BoxConstraints(maxWidth: 190), child: Text(s.database?.name ?? '-', overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700))),
                 ]),
@@ -222,7 +222,7 @@ class _AppShellState extends ConsumerState<AppShell> {
                   const PopupMenuItem(value: 'logout', child: ListTile(leading: Icon(Icons.logout, size: 18, color: AppColors.danger), title: Text('Logout', style: TextStyle(fontSize: 13, color: AppColors.danger)), dense: true, contentPadding: EdgeInsets.zero)),
                 ],
                 child: Row(children: [
-                  CircleAvatar(radius: 15, backgroundColor: AppColors.navy.withValues(alpha: 0.1), child: Text(session.user.username.characters.first.toUpperCase(), style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: AppColors.accent))),
+                  CircleAvatar(radius: 15, backgroundColor: AppColors.primary.withValues(alpha: 0.1), child: Text(session.user.username.characters.first.toUpperCase(), style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: AppColors.primary))),
                   const SizedBox(width: 7),
                   Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.center, children: [
                     Text(session.user.username, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
@@ -288,7 +288,7 @@ class _SideItem extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(bottom: 2),
       child: Material(
-        color: active ? AppColors.accent.withValues(alpha: 0.95) : Colors.transparent,
+        color: active ? AppColors.primary.withValues(alpha: 0.95) : Colors.transparent,
         borderRadius: BorderRadius.circular(8),
         child: InkWell(
           borderRadius: BorderRadius.circular(8),
@@ -321,7 +321,7 @@ class _TopAction extends StatelessWidget {
       onTap: onTap,
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-        child: Row(children: [Icon(icon, size: 17, color: AppColors.accent), const SizedBox(width: 5), Text(label, style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: AppColors.accent))]),
+        child: Row(children: [Icon(icon, size: 17, color: AppColors.primary), const SizedBox(width: 5), Text(label, style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: AppColors.primary))]),
       ),
     );
   }

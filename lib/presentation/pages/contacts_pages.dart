@@ -107,7 +107,7 @@ class _CustomersPageState extends ConsumerState<CustomersPage> {
     final saved = await showDialog<bool>(context: context, barrierDismissible: false, builder: (ctx) => StatefulBuilder(builder: (ctx, setSt) => Dialog(
       insetPadding: const EdgeInsets.all(20), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)), clipBehavior: Clip.antiAlias,
       child: ConstrainedBox(constraints: BoxConstraints(maxWidth: 720, maxHeight: MediaQuery.of(ctx).size.height * 0.9), child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Padding(padding: const EdgeInsets.fromLTRB(20, 15, 12, 12), child: Row(children: [const Icon(Icons.people_outline, size: 21, color: AppColors.accent), const SizedBox(width: 8), Expanded(child: Text(r == null ? 'Tambah Pelanggan' : 'Edit Pelanggan', style: const TextStyle(fontSize: 16.5, fontWeight: FontWeight.w800))), IconButton(onPressed: () => Navigator.pop(ctx), icon: const Icon(Icons.close, size: 20))])),
+        Padding(padding: const EdgeInsets.fromLTRB(20, 15, 12, 12), child: Row(children: [const Icon(Icons.people_outline, size: 21, color: AppColors.primary), const SizedBox(width: 8), Expanded(child: Text(r == null ? 'Tambah Pelanggan' : 'Edit Pelanggan', style: const TextStyle(fontSize: 16.5, fontWeight: FontWeight.w800))), IconButton(onPressed: () => Navigator.pop(ctx), icon: const Icon(Icons.close, size: 20))])),
         Divider(height: 1, color: ctx.cardBorder),
         Flexible(child: SingleChildScrollView(padding: const EdgeInsets.fromLTRB(20, 16, 20, 12), child: Column(children: [
           TwoCol(children: [
@@ -388,7 +388,7 @@ class _SuppliersPageState extends ConsumerState<SuppliersPage> {
     final saved = await showDialog<bool>(context: context, barrierDismissible: false, builder: (ctx) => StatefulBuilder(builder: (ctx, setSt) => Dialog(
       insetPadding: const EdgeInsets.all(20), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)), clipBehavior: Clip.antiAlias,
       child: ConstrainedBox(constraints: BoxConstraints(maxWidth: 720, maxHeight: MediaQuery.of(ctx).size.height * 0.9), child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Padding(padding: const EdgeInsets.fromLTRB(20, 15, 12, 12), child: Row(children: [const Icon(Icons.local_shipping_outlined, size: 21, color: AppColors.accent), const SizedBox(width: 8), Expanded(child: Text(r == null ? 'Tambah Supplier' : 'Edit Supplier', style: const TextStyle(fontSize: 16.5, fontWeight: FontWeight.w800))), IconButton(onPressed: () => Navigator.pop(ctx), icon: const Icon(Icons.close, size: 20))])),
+        Padding(padding: const EdgeInsets.fromLTRB(20, 15, 12, 12), child: Row(children: [const Icon(Icons.local_shipping_outlined, size: 21, color: AppColors.primary), const SizedBox(width: 8), Expanded(child: Text(r == null ? 'Tambah Supplier' : 'Edit Supplier', style: const TextStyle(fontSize: 16.5, fontWeight: FontWeight.w800))), IconButton(onPressed: () => Navigator.pop(ctx), icon: const Icon(Icons.close, size: 20))])),
         Divider(height: 1, color: ctx.cardBorder),
         Flexible(child: SingleChildScrollView(padding: const EdgeInsets.fromLTRB(20, 16, 20, 12), child: TwoCol(children: [
           LabeledField(label: 'Kode supplier', required: true, child: TextField(controller: code)),

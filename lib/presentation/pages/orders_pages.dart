@@ -537,7 +537,7 @@ class _OrderManagementViewState extends ConsumerState<_OrderManagementView> {
                                       value: ratio,
                                       minHeight: 5,
                                       backgroundColor: context.softBg,
-                                      valueColor: AlwaysStoppedAnimation<Color>(ratio >= 1.0 ? AppColors.success : AppColors.accent),
+                                      valueColor: AlwaysStoppedAnimation<Color>(ratio >= 1.0 ? AppColors.success : AppColors.primary),
                                     ),
                                   ),
                                 ]),
@@ -573,7 +573,7 @@ class _OrderManagementViewState extends ConsumerState<_OrderManagementView> {
                                         PopupMenuItem<String>(
                                           value: act.$1,
                                           child: Row(children: [
-                                            Icon(act.$3, size: 17, color: act.$4 ? AppColors.danger : AppColors.accent),
+                                            Icon(act.$3, size: 17, color: act.$4 ? AppColors.danger : AppColors.primary),
                                             const SizedBox(width: 8),
                                             Text(act.$2, style: TextStyle(fontSize: 12.5, color: act.$4 ? AppColors.danger : null, fontWeight: FontWeight.w600)),
                                           ]),
@@ -699,7 +699,7 @@ class _OrderDetailBody extends StatelessWidget {
             Padding(padding: const EdgeInsets.symmetric(vertical: 6), child: Divider(color: context.cardBorder)),
             Row(children: [
               const Expanded(child: Text('Grand Total', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800))),
-              MoneyText(o['total'] as int, size: 15.5, bold: true, color: AppColors.accent),
+              MoneyText(o['total'] as int, size: 15.5, bold: true, color: AppColors.primary),
             ]),
           ]),
         ),
@@ -998,7 +998,7 @@ class _OrderFormDialogState extends ConsumerState<_OrderFormDialog> {
           Padding(
             padding: const EdgeInsets.fromLTRB(20, 14, 12, 12),
             child: Row(children: [
-              Icon(_isSales ? Icons.assignment_outlined : Icons.assignment_return_outlined, size: 21, color: AppColors.accent),
+              Icon(_isSales ? Icons.assignment_outlined : Icons.assignment_return_outlined, size: 21, color: AppColors.primary),
               const SizedBox(width: 8),
               Expanded(child: Text(title, style: const TextStyle(fontSize: 16.5, fontWeight: FontWeight.w800))),
               IconButton(onPressed: () => Navigator.pop(context), icon: const Icon(Icons.close, size: 20)),
@@ -1116,7 +1116,7 @@ class _OrderFormDialogState extends ConsumerState<_OrderFormDialog> {
                         Padding(padding: const EdgeInsets.symmetric(vertical: 6), child: Divider(color: context.cardBorder)),
                         Row(children: [
                           const Expanded(child: Text('Total Pesanan', style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w800))),
-                          MoneyText(_grandTotal, size: 16.5, bold: true, color: AppColors.accent),
+                          MoneyText(_grandTotal, size: 16.5, bold: true, color: AppColors.primary),
                         ]),
                       ]),
                     ),
@@ -1162,7 +1162,7 @@ class _OrderFormDialogState extends ConsumerState<_OrderFormDialog> {
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
           Expanded(child: Text('${l.name} (${l.code})', style: const TextStyle(fontSize: 12.8, fontWeight: FontWeight.w800))),
-          MoneyText(l.subtotal, bold: true, color: AppColors.accent),
+          MoneyText(l.subtotal, bold: true, color: AppColors.primary),
           const SizedBox(width: 4),
           IconButton(
             tooltip: 'Hapus baris',

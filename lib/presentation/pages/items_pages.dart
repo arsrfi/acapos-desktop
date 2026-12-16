@@ -432,7 +432,7 @@ class _ItemFormDialogState extends ConsumerState<_ItemFormDialog> {
       Padding(
         padding: const EdgeInsets.fromLTRB(20, 15, 12, 12),
         child: Row(children: [
-          Icon(widget.itemId == null ? Icons.add_box_outlined : Icons.edit_outlined, size: 21, color: AppColors.accent), const SizedBox(width: 8),
+          Icon(widget.itemId == null ? Icons.add_box_outlined : Icons.edit_outlined, size: 21, color: AppColors.primary), const SizedBox(width: 8),
           Expanded(child: Text(widget.itemId == null ? 'Tambah Item' : 'Edit Item', style: const TextStyle(fontSize: 16.5, fontWeight: FontWeight.w800))),
           IconButton(icon: const Icon(Icons.close, size: 20), onPressed: () => Navigator.pop(context)),
         ]),
@@ -543,7 +543,7 @@ class _FormSection extends StatelessWidget {
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.only(bottom: 10),
     child: Row(children: [
-      Container(width: 3, height: 14, decoration: BoxDecoration(color: AppColors.accent, borderRadius: BorderRadius.circular(2))),
+      Container(width: 3, height: 14, decoration: BoxDecoration(color: AppColors.primary, borderRadius: BorderRadius.circular(2))),
       const SizedBox(width: 7),
       Text(title, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800)),
       const SizedBox(width: 10),
@@ -604,7 +604,7 @@ class _ItemTypesPageState extends ConsumerState<ItemTypesPage> {
       const SizedBox(height: 14),
       Expanded(child: AppCard(padding: EdgeInsets.zero, child: _loading ? const Center(child: CircularProgressIndicator()) : SingleChildScrollView(child: AppTable(minWidth: 820, columns: const [DataColumn(label: Text('Kode')), DataColumn(label: Text('Nama Jenis')), DataColumn(label: Text('Perilaku Stok')), DataColumn(label: Text('Deskripsi')), DataColumn(label: Text('Status')), DataColumn(label: Text('Aksi'))], rows: _rows.map((r) => DataRow(cells: [
         DataCell(Text(r['code'].toString(), style: const TextStyle(fontWeight: FontWeight.w700))), DataCell(Text(r['name'].toString())),
-        DataCell(StatusChip(status: 'draft', label: StockEffects.labels[r['stock_effect']] ?? r['stock_effect'].toString(), color: AppColors.accent)),
+        DataCell(StatusChip(status: 'draft', label: StockEffects.labels[r['stock_effect']] ?? r['stock_effect'].toString(), color: AppColors.primary)),
         DataCell(ConstrainedBox(constraints: const BoxConstraints(maxWidth: 320), child: Text(r['description'].toString().isEmpty ? '-' : r['description'].toString(), overflow: TextOverflow.ellipsis))),
         DataCell(StatusChip(status: (r['is_active'] as int) == 1 ? 'ok' : 'draft', label: (r['is_active'] as int) == 1 ? 'Aktif' : 'Nonaktif')),
         DataCell(Row(mainAxisSize: MainAxisSize.min, children: [IconButton(onPressed: s.can('master.manage') ? () => _form(r) : null, icon: const Icon(Icons.edit_outlined, size: 17)), IconButton(onPressed: s.can('master.manage') ? () => _delete(r) : null, icon: const Icon(Icons.delete_outline, size: 17, color: AppColors.danger))])),

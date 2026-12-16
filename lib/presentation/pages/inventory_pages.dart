@@ -90,7 +90,7 @@ class _InventoryPageState extends ConsumerState<InventoryPage> {
               final isOpname = a['type'] == AdjustmentTypes.opname;
               return ListTile(
                 dense: true, contentPadding: EdgeInsets.zero,
-                leading: CircleAvatar(radius: 15, backgroundColor: AppColors.accent.withValues(alpha: 0.1), child: Icon(isOpname ? Icons.fact_check_outlined : Icons.tune, size: 16, color: AppColors.accent)),
+                leading: CircleAvatar(radius: 15, backgroundColor: AppColors.primary.withValues(alpha: 0.1), child: Icon(isOpname ? Icons.fact_check_outlined : Icons.tune, size: 16, color: AppColors.primary)),
                 title: Text('${a['number']} · ${AdjustmentTypes.labels[a['type']] ?? a['type']}', style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700)),
                 subtitle: Text('${Dates.displayTimeStr(a['date']?.toString())}${(a['reference'] ?? '').toString().isNotEmpty ? ' · Ref: ${a['reference']}' : ''}${(a['note'] ?? '').toString().isNotEmpty ? '\n${a['note']}' : ''}', style: TextStyle(fontSize: 11.5, color: context.mutedColor)),
                 trailing: MoneyText(a['total_cost'] as int, bold: true, size: 12),
@@ -132,9 +132,9 @@ class _InventoryPageState extends ConsumerState<InventoryPage> {
         ]),
         const SizedBox(height: 12),
         Row(children: [
-          Expanded(child: StatCard(title: 'Jumlah SKU Aktif', value: '$_totalItems', icon: Icons.inventory_2_outlined, color: AppColors.navy)),
+          Expanded(child: StatCard(title: 'Jumlah SKU Aktif', value: '$_totalItems', icon: Icons.inventory_2_outlined, color: AppColors.primary)),
           const SizedBox(width: 10),
-          Expanded(child: StatCard(title: 'Nilai Persediaan', value: Money.format(_stockValue), icon: Icons.account_balance_wallet_outlined, color: AppColors.accent)),
+          Expanded(child: StatCard(title: 'Nilai Persediaan', value: Money.format(_stockValue), icon: Icons.account_balance_wallet_outlined, color: AppColors.primary)),
           const SizedBox(width: 10),
           Expanded(child: StatCard(title: 'Stok Menipis', value: '$lowCount', icon: Icons.warning_amber_rounded, color: AppColors.warning)),
           const SizedBox(width: 10),
@@ -430,8 +430,8 @@ class _StockInPageState extends ConsumerState<StockInPage> {
                 SizedBox(width: 260, child: LabeledField(label: 'Alasan / keterangan', required: true, child: TextField(controller: _note, style: const TextStyle(fontSize: 13), decoration: const InputDecoration(hintText: 'Contoh: stok awal periode, opname akhir bulan')))),
               ]),
               const SizedBox(height: 12),
-              Container(padding: const EdgeInsets.all(10), decoration: BoxDecoration(color: AppColors.accent.withValues(alpha: 0.06), borderRadius: BorderRadius.circular(8)), child: Row(children: [
-                const Icon(Icons.info_outline, size: 17, color: AppColors.accent), const SizedBox(width: 8),
+              Container(padding: const EdgeInsets.all(10), decoration: BoxDecoration(color: AppColors.primary.withValues(alpha: 0.06), borderRadius: BorderRadius.circular(8)), child: Row(children: [
+                const Icon(Icons.info_outline, size: 17, color: AppColors.primary), const SizedBox(width: 8),
                 Expanded(child: Text(switch (_type) {
                   AdjustmentTypes.opening => 'Stok awal menambah stok dan dijurnal sebagai Persediaan (debit) lawan Modal (kredit). Isi jumlah fisik yang ada.',
                   AdjustmentTypes.opname => 'Isi jumlah fisik hasil hitung. Sistem menghitung selisih terhadap stok sistem dan menyesuaikan stok secara otomatis.',
