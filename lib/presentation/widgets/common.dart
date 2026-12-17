@@ -210,9 +210,10 @@ class EmptyState extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(28),
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
+      child: SingleChildScrollView(
+        child: Padding(
+          padding: const EdgeInsets.all(20),
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
           Container(
             width: 58, height: 58,
             decoration: BoxDecoration(color: context.softBg, shape: BoxShape.circle, border: Border.all(color: context.cardBorder)),
@@ -223,6 +224,7 @@ class EmptyState extends StatelessWidget {
           if (message != null) Padding(padding: const EdgeInsets.only(top: 4), child: Text(message!, textAlign: TextAlign.center, style: TextStyle(fontSize: 12.5, color: context.mutedColor, height: 1.4))),
           if (action != null) Padding(padding: const EdgeInsets.only(top: 12), child: action!),
         ]),
+        ),
       ),
     );
   }

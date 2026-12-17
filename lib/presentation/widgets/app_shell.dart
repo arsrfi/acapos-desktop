@@ -9,48 +9,144 @@ import '../../core/app_theme.dart';
 import '../../core/constants.dart';
 import '../../core/formatters.dart';
 import '../../core/services.dart';
+import '../../domain/models.dart';
 import 'common.dart';
 
-class _NavItem {
-  const _NavItem(this.label, this.route, this.icon, {this.permissions, this.group = ''});
-  final String label, route, group;
+/// Warna khas gaya desktop ribbon (biru Office).
+const Color kRibbonBlue = Color(0xFF0B6EC1);
+const Color kRibbonBlueDark = Color(0xFF085A9E);
+
+class _RibbonItem {
+  const _RibbonItem(this.label, this.route, this.icon, this.color, {this.permissions});
+  final String label, route;
   final IconData icon;
+  final Color color;
   final List<String>? permissions;
 }
 
-const _navItems = <_NavItem>[
-  _NavItem('Dashboard', '/app/dashboard', Icons.space_dashboard_outlined, permissions: ['dashboard.view'], group: 'UTAMA'),
-  // TRANSAKSI
-  _NavItem('Penjualan / POS', '/app/pos', Icons.point_of_sale_outlined, permissions: ['pos.use', 'sales.create'], group: 'TRANSAKSI'),
-  _NavItem('Riwayat Penjualan', '/app/sales', Icons.receipt_long_outlined, permissions: ['sales.view', 'sales.view_all']),
-  _NavItem('Pembelian', '/app/purchases', Icons.local_shipping_outlined, permissions: ['purchase.view']),
-  _NavItem('Pesanan Penjualan', '/app/sales-orders', Icons.assignment_outlined, permissions: ['so.view', 'so.manage']),
-  _NavItem('Pesanan Pembelian', '/app/purchase-orders', Icons.assignment_return_outlined, permissions: ['po.view', 'po.manage']),
-  // MASTER DATA
-  _NavItem('Item', '/app/items', Icons.inventory_2_outlined, permissions: ['item.view', 'item.manage'], group: 'MASTER DATA'),
-  _NavItem('Jenis Item', '/app/item-types', Icons.category_outlined, permissions: ['item.view', 'master.manage']),
-  _NavItem('Merk Item', '/app/brands', Icons.sell_outlined, permissions: ['item.view', 'master.manage']),
-  _NavItem('Satuan', '/app/units', Icons.straighten_outlined, permissions: ['item.view', 'master.manage']),
-  _NavItem('Pelanggan', '/app/customers', Icons.people_outline, permissions: ['customer.view', 'customer.manage']),
-  _NavItem('Supplier', '/app/suppliers', Icons.store_outlined, permissions: ['supplier.view', 'supplier.manage']),
-  // INVENTORY
-  _NavItem('Stok', '/app/inventory', Icons.warehouse_outlined, permissions: ['inventory.view'], group: 'INVENTORY'),
-  _NavItem('Kartu Stok', '/app/stock-card', Icons.library_books_outlined, permissions: ['stockcard.view', 'inventory.view']),
-  _NavItem('Tambah Stok', '/app/stock-in', Icons.add_box_outlined, permissions: ['inventory.adjust']),
-  _NavItem('Stok Opname', '/app/opname', Icons.fact_check_outlined, permissions: ['inventory.adjust']),
-  // KEUANGAN
-  _NavItem('Akuntansi', '/app/accounting', Icons.account_balance_outlined, permissions: ['accounting.view'], group: 'KEUANGAN'),
-  _NavItem('Jurnal Umum', '/app/accounting?tab=0', Icons.menu_book_outlined, permissions: ['accounting.view']),
-  _NavItem('Buku Besar', '/app/accounting?tab=2', Icons.library_books_outlined, permissions: ['accounting.view']),
-  _NavItem('Laporan Keuangan', '/app/accounting?tab=3', Icons.analytics_outlined, permissions: ['accounting.view']),
-  // SISTEM
-  _NavItem('Laporan', '/app/reports', Icons.bar_chart_outlined, permissions: ['report.view', 'accounting.view'], group: 'SISTEM'),
-  _NavItem('Pengguna', '/app/users', Icons.manage_accounts_outlined, permissions: ['user.manage', 'role.manage']),
-  _NavItem('Printer', '/app/printer', Icons.print_outlined, permissions: ['printer.manage']),
-  _NavItem('Backup & Restore', '/app/backup', Icons.backup_outlined, permissions: ['backup.manage']),
-  _NavItem('Audit Log', '/app/audit', Icons.fact_check_outlined, permissions: ['audit.view']),
-  _NavItem('Pengaturan', '/app/settings', Icons.settings_outlined, permissions: ['settings.manage']),
+class _RibbonGroup {
+  const _RibbonGroup(this.title, this.items);
+  final String title;
+  final List<_RibbonItem> items;
+}
+
+class _RibbonTab {
+  const _RibbonTab(this.title, this.groups);
+  final String title;
+  final List<_RibbonGroup> groups;
+}
+
+const _orange = Color(0xFFF59E0B);
+const _blue = Color(0xFF2563EB);
+const _green = Color(0xFF16A34A);
+const _red = Color(0xFFDC2626);
+const _purple = Color(0xFF7C3AED);
+const _teal = Color(0xFF0D9488);
+const _slate = Color(0xFF475569);
+
+const _dashboardItem = _RibbonItem('Menu Utama', '/app/dashboard', Icons.home_rounded, _blue, permissions: ['dashboard.view']);
+
+const _tabs = <_RibbonTab>[
+  _RibbonTab('Master Data', [
+    _RibbonGroup('Data Item', [
+      _RibbonItem('Daftar\nItem', '/app/items', Icons.inventory_2_rounded, _orange, permissions: ['item.view', 'item.manage']),
+      _RibbonItem('Kartu\nStok', '/app/stock-card', Icons.fact_check_rounded, _slate, permissions: ['stockcard.view', 'inventory.view']),
+    ]),
+    _RibbonGroup('Data-data', [
+      _RibbonItem('Daftar\nSupplier', '/app/suppliers', Icons.local_shipping_rounded, _blue, permissions: ['supplier.view', 'supplier.manage']),
+      _RibbonItem('Daftar\nPelanggan', '/app/customers', Icons.people_alt_rounded, _purple, permissions: ['customer.view', 'customer.manage']),
+    ]),
+    _RibbonGroup('Data Pendukung', [
+      _RibbonItem('Satuan', '/app/units', Icons.straighten_rounded, _teal, permissions: ['item.view', 'master.manage']),
+      _RibbonItem('Jenis', '/app/item-types', Icons.category_rounded, _red, permissions: ['item.view', 'master.manage']),
+      _RibbonItem('Merek', '/app/brands', Icons.sell_rounded, _green, permissions: ['item.view', 'master.manage']),
+    ]),
+  ]),
+  _RibbonTab('Pembelian', [
+    _RibbonGroup('Pesanan', [
+      _RibbonItem('Pesanan\nPembelian', '/app/purchase-orders', Icons.assignment_return_rounded, _orange, permissions: ['po.view', 'po.manage']),
+    ]),
+    _RibbonGroup('Pembelian', [
+      _RibbonItem('Daftar\nPembelian', '/app/purchases', Icons.shopping_basket_rounded, _red, permissions: ['purchase.view']),
+    ]),
+  ]),
+  _RibbonTab('Penjualan', [
+    _RibbonGroup('Pesanan', [
+      _RibbonItem('Pesanan\nPenjualan', '/app/sales-orders', Icons.assignment_rounded, _orange, permissions: ['so.view', 'so.manage']),
+    ]),
+    _RibbonGroup('Penjualan', [
+      _RibbonItem('Daftar\nPenjualan', '/app/sales', Icons.receipt_long_rounded, _red, permissions: ['sales.view', 'sales.view_all']),
+      _RibbonItem('Penjualan\nKasir', '/app/pos', Icons.point_of_sale_rounded, _orange, permissions: ['pos.use', 'sales.create']),
+    ]),
+  ]),
+  _RibbonTab('Persediaan', [
+    _RibbonGroup('Stok', [
+      _RibbonItem('Stok', '/app/inventory', Icons.warehouse_rounded, _teal, permissions: ['inventory.view']),
+      _RibbonItem('Kartu\nStok', '/app/stock-card', Icons.fact_check_rounded, _slate, permissions: ['stockcard.view', 'inventory.view']),
+      _RibbonItem('Tambah\nStok', '/app/stock-in', Icons.add_box_rounded, _green, permissions: ['inventory.adjust']),
+    ]),
+  ]),
+  _RibbonTab('Akuntansi', [
+    _RibbonGroup('Pembukuan', [
+      _RibbonItem('Jurnal &\nBuku Besar', '/app/accounting', Icons.account_balance_rounded, _blue, permissions: ['accounting.view']),
+    ]),
+  ]),
+  _RibbonTab('Laporan', [
+    _RibbonGroup('Laporan', [
+      _RibbonItem('Pusat\nLaporan', '/app/reports', Icons.bar_chart_rounded, _purple, permissions: ['report.view', 'accounting.view']),
+    ]),
+  ]),
+  _RibbonTab('Pengaturan', [
+    _RibbonGroup('Umum', [
+      _RibbonItem('Pengaturan\nUmum', '/app/settings', Icons.settings_rounded, _slate, permissions: ['settings.manage']),
+      _RibbonItem('Pengguna', '/app/users', Icons.manage_accounts_rounded, _blue, permissions: ['user.manage', 'role.manage']),
+    ]),
+    _RibbonGroup('Perangkat & Data', [
+      _RibbonItem('Mini\nPrinter', '/app/printer', Icons.print_rounded, _teal, permissions: ['printer.manage']),
+      _RibbonItem('Backup &\nRestore', '/app/backup', Icons.backup_rounded, _green, permissions: ['backup.manage']),
+      _RibbonItem('Audit\nLog', '/app/audit', Icons.fact_check_outlined, _red, permissions: ['audit.view']),
+    ]),
+  ]),
 ];
+
+const _routeTitles = <String, String>{
+  '/app/dashboard': 'Menu Utama',
+  '/app/portal': 'Portal Pelanggan',
+  '/app/pos': 'Penjualan Kasir',
+  '/app/sales': 'Daftar Penjualan',
+  '/app/purchases': 'Daftar Pembelian',
+  '/app/sales-orders': 'Pesanan Penjualan',
+  '/app/purchase-orders': 'Pesanan Pembelian',
+  '/app/items': 'Daftar Item',
+  '/app/item-types': 'Jenis Item',
+  '/app/brands': 'Merek',
+  '/app/units': 'Satuan',
+  '/app/inventory': 'Stok',
+  '/app/stock-card': 'Kartu Stok',
+  '/app/stock-in': 'Tambah Stok',
+  '/app/customers': 'Daftar Pelanggan',
+  '/app/suppliers': 'Daftar Supplier',
+  '/app/accounting': 'Akuntansi',
+  '/app/reports': 'Laporan',
+  '/app/settings': 'Pengaturan',
+  '/app/users': 'Pengguna',
+  '/app/printer': 'Mini Printer',
+  '/app/backup': 'Backup & Restore',
+  '/app/audit': 'Audit Log',
+};
+
+String _shortcutHint(String route) {
+  switch (route) {
+    case '/app/pos':
+      return '[F2]=Cari Item, [F9]=Bayar, [Enter]=Tambah ke keranjang, [CTRL+Q]=Keluar';
+    case '/app/items':
+    case '/app/customers':
+    case '/app/suppliers':
+      return '[F9]=Baru, [F10]=Edit, [CTRL+D]=Hapus, [CTRL+Q]=Keluar';
+    default:
+      return '[F5]=Muat Ulang, [Tab]=Berpindah, [CTRL+Q]=Keluar';
+  }
+}
 
 class AppShell extends ConsumerStatefulWidget {
   const AppShell({super.key, required this.location, required this.child});
@@ -64,39 +160,41 @@ class AppShell extends ConsumerStatefulWidget {
 class _AppShellState extends ConsumerState<AppShell> {
   Timer? _clock;
   int _lowCount = 0;
-  bool _collapsed = false;
+  int _ribbonIndex = 0;
+  final List<String> _openTabs = [];
 
   @override
   void initState() {
     super.initState();
-    _clock = Timer.periodic(const Duration(seconds: 1), (_) { if (mounted) setState(() {}); });
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      _loadLow();
-      _loadSidebarPref();
+    _clock = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (mounted) setState(() {});
     });
+    _trackLocation();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _loadLow());
   }
 
   @override
   void didUpdateWidget(covariant AppShell oldWidget) {
     super.didUpdateWidget(oldWidget);
     ref.read(sessionProvider.notifier).touch();
-    if (oldWidget.location != widget.location) _loadLow();
-  }
-
-  Future<void> _loadSidebarPref() async {
-    try {
-      final value = await Settings.getString(ref.read(appDatabaseProvider).db, 'ui.sidebar', fallback: 'expanded');
-      if (mounted) setState(() { _collapsed = value == 'collapsed'; });
-    } catch (_) {
-      // Preferensi sidebar opsional; abaikan jika database belum siap.
+    if (oldWidget.location != widget.location) {
+      _trackLocation();
+      _loadLow();
     }
   }
 
-  Future<void> _toggleSidebar() async {
-    setState(() => _collapsed = !_collapsed);
-    try {
-      await Settings.set(ref.read(appDatabaseProvider).db, 'ui.sidebar', _collapsed ? 'collapsed' : 'expanded', group: 'tampilan');
-    } catch (_) {}
+  void _trackLocation() {
+    final loc = widget.location;
+    if (_routeTitles.containsKey(loc) && !_openTabs.contains(loc)) {
+      _openTabs.add(loc);
+    }
+    // sinkronkan tab ribbon dengan halaman aktif
+    for (var i = 0; i < _tabs.length; i++) {
+      if (_tabs[i].groups.any((g) => g.items.any((it) => it.route == loc))) {
+        _ribbonIndex = i;
+        break;
+      }
+    }
   }
 
   Future<void> _loadLow() async {
@@ -112,301 +210,22 @@ class _AppShellState extends ConsumerState<AppShell> {
     super.dispose();
   }
 
-  String get _path {
-    final uri = Uri.tryParse(widget.location);
-    return uri?.path ?? widget.location;
-  }
+  bool _allowed(_RibbonItem it, SessionUser s) => it.permissions == null || it.permissions!.any(s.can);
 
-  _NavItem? _activeItem() {
-    for (final item in _navItems) {
-      if (item.route.contains('?') && item.route == widget.location) return item;
+  void _closeTab(String route) {
+    final idx = _openTabs.indexOf(route);
+    if (idx < 0) return;
+    setState(() => _openTabs.removeAt(idx));
+    if (widget.location == route) {
+      if (_openTabs.isEmpty) {
+        context.go('/app/dashboard');
+      } else {
+        context.go(_openTabs[(idx - 1).clamp(0, _openTabs.length - 1)]);
+      }
     }
-    for (final item in _navItems) {
-      if (item.route.contains('?')) continue;
-      if (_path == item.route || _path.startsWith('${item.route}/')) return item;
-    }
-    return null;
   }
 
-  String _pageTitle() => _activeItem()?.label ?? 'Dashboard';
-  String _pageGroup() {
-    final item = _activeItem();
-    if (item == null || item.group.isEmpty) return 'ACAPOS';
-    return item.group;
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final s = ref.watch(sessionProvider);
-    final session = s.session;
-    if (session == null) return const SizedBox.shrink();
-    final isPelanggan = session.user.roleName == Permissions.pelanggan;
-    final items = isPelanggan
-        ? const [_NavItem('Portal Pelanggan', '/app/portal', Icons.person_outline, permissions: ['portal.view'], group: 'AKUN')]
-        : _navItems.where((i) => i.permissions == null || i.permissions!.any(session.can)).toList();
-    final now = Dates.now();
-    final dark = context.isDark;
-    final sidebarW = _collapsed ? 76.0 : 248.0;
-    final active = _activeItem();
-    final title = _pageTitle();
-
-    return Scaffold(
-      body: Row(children: [
-        // ------------------------------------------------------------ SIDEBAR
-        AnimatedContainer(
-          duration: const Duration(milliseconds: 180),
-          curve: Curves.easeOutCubic,
-          width: sidebarW,
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: dark
-                  ? const [Color(0xFF0E1728), AppColors.sidebarDark]
-                  : const [AppColors.sidebar, AppColors.primaryDark],
-            ),
-            border: Border(right: BorderSide(color: Colors.white.withValues(alpha: 0.04))),
-          ),
-          child: Column(children: [
-            // Header / Logo
-            Padding(
-              padding: EdgeInsets.fromLTRB(_collapsed ? 16 : 18, 18, _collapsed ? 16 : 14, 16),
-              child: _collapsed
-                  ? Center(child: ClipRRect(borderRadius: BorderRadius.circular(10), child: Image.asset('assets/images/logo.png', width: 38, height: 38, fit: BoxFit.cover)))
-                  : Row(children: [
-                      ClipRRect(borderRadius: BorderRadius.circular(10), child: Image.asset('assets/images/logo.png', width: 40, height: 40, fit: BoxFit.cover)),
-                      const SizedBox(width: 11),
-                      const Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.center, children: [
-                        Text('ACAPOS', style: TextStyle(color: Colors.white, fontSize: 17.5, fontWeight: FontWeight.w900, letterSpacing: 0.8)),
-                        SizedBox(height: 2),
-                        Text('Advanced Cashier & Accounting', style: TextStyle(color: Color(0xFF8FA1BE), fontSize: 9.5, letterSpacing: 0.1), maxLines: 1, overflow: TextOverflow.ellipsis),
-                      ])),
-                    ]),
-            ),
-            Padding(padding: EdgeInsets.symmetric(horizontal: _collapsed ? 14 : 18), child: Divider(color: Colors.white.withValues(alpha: 0.09), height: 1)),
-            // Menu
-            Expanded(
-              child: Scrollbar(
-                thickness: 5,
-                radius: const Radius.circular(4),
-                child: ListView(
-                  padding: EdgeInsets.fromLTRB(_collapsed ? 10 : 12, 12, _collapsed ? 10 : 12, 16),
-                  children: [
-                    for (var i = 0; i < items.length; i++) ...[
-                      if (!_collapsed && items[i].group != (i == 0 ? '' : items[i - 1].group)) ...[
-                        if (i > 0) const SizedBox(height: 10),
-                        Padding(
-                          padding: const EdgeInsets.fromLTRB(10, 4, 10, 7),
-                          child: Text(items[i].group, style: const TextStyle(color: AppColors.sidebarMuted, fontSize: 10, fontWeight: FontWeight.w800, letterSpacing: 1.25)),
-                        ),
-                      ],
-                      if (_collapsed && i > 0 && items[i].group != items[i - 1].group)
-                        Padding(padding: const EdgeInsets.symmetric(vertical: 7, horizontal: 10), child: Divider(color: Colors.white.withValues(alpha: 0.08), height: 1)),
-                      _SideItem(
-                        item: items[i],
-                        active: active?.route == items[i].route,
-                        collapsed: _collapsed,
-                        onTap: () => context.go(items[i].route),
-                      ),
-                    ],
-                  ],
-                ),
-              ),
-            ),
-            // User profile card at bottom
-            Container(
-              margin: EdgeInsets.all(_collapsed ? 8 : 12),
-              padding: EdgeInsets.all(_collapsed ? 6 : 10),
-              decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.055),
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: Colors.white.withValues(alpha: 0.06)),
-              ),
-              child: _collapsed
-                  ? PopupMenuButton<String>(
-                      tooltip: session.user.username,
-                      offset: const Offset(52, -130),
-                      onSelected: (v) => _onProfileAction(context, v),
-                      itemBuilder: _profileMenuItems,
-                      child: Center(child: _UserAvatar(name: session.user.fullName.isNotEmpty ? session.user.fullName : session.user.username)),
-                    )
-                  : Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                      Row(children: [
-                        _UserAvatar(name: session.user.fullName.isNotEmpty ? session.user.fullName : session.user.username),
-                        const SizedBox(width: 9),
-                        Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                          Text(session.user.fullName.isNotEmpty ? session.user.fullName : session.user.username, style: const TextStyle(color: Colors.white, fontSize: 12.5, fontWeight: FontWeight.w700), maxLines: 1, overflow: TextOverflow.ellipsis),
-                          Text(session.user.roleName, style: const TextStyle(color: Color(0xFF93C5FD), fontSize: 10.5, fontWeight: FontWeight.w600)),
-                        ])),
-                        PopupMenuButton<String>(
-                          tooltip: 'Profil',
-                          offset: const Offset(0, -150),
-                          onSelected: (v) => _onProfileAction(context, v),
-                          itemBuilder: _profileMenuItems,
-                          icon: const Icon(Icons.more_vert_rounded, color: AppColors.sidebarText, size: 18),
-                        ),
-                      ]),
-                      const SizedBox(height: 8),
-                      Row(children: [
-                        Expanded(
-                          child: InkWell(
-                            borderRadius: BorderRadius.circular(7),
-                            onTap: () => _onProfileAction(context, 'password'),
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(vertical: 5),
-                              decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.06), borderRadius: BorderRadius.circular(7)),
-                              child: const Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                                Icon(Icons.manage_accounts_outlined, size: 14, color: AppColors.sidebarText),
-                                SizedBox(width: 5),
-                                Text('Profil', style: TextStyle(color: AppColors.sidebarText, fontSize: 11, fontWeight: FontWeight.w600)),
-                              ]),
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 6),
-                        Tooltip(
-                          message: 'Logout',
-                          child: InkWell(
-                            borderRadius: BorderRadius.circular(7),
-                            onTap: () => _onProfileAction(context, 'logout'),
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
-                              decoration: BoxDecoration(color: AppColors.danger.withValues(alpha: 0.18), borderRadius: BorderRadius.circular(7)),
-                              child: const Icon(Icons.logout_rounded, size: 15, color: Color(0xFFFCA5A5)),
-                            ),
-                          ),
-                        ),
-                      ]),
-                    ]),
-            ),
-          ]),
-        ),
-
-        // ------------------------------------------------------------ MAIN AREA
-        Expanded(child: Column(children: [
-          // Topbar
-          Container(
-            height: 64,
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            decoration: BoxDecoration(
-              color: context.cardBg,
-              border: Border(bottom: BorderSide(color: context.cardBorder)),
-            ),
-            child: LayoutBuilder(builder: (ctx, cons) {
-              final compact = cons.maxWidth < 1120;
-              return Row(children: [
-                IconButton(
-                  tooltip: _collapsed ? 'Perluas sidebar' : 'Ciutkan sidebar',
-                  onPressed: _toggleSidebar,
-                  icon: Icon(_collapsed ? Icons.menu_open_rounded : Icons.menu_rounded, size: 21, color: context.mutedColor),
-                ),
-                const SizedBox(width: 4),
-                Container(width: 1, height: 24, color: context.cardBorder),
-                const SizedBox(width: 12),
-                Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.center, children: [
-                  Text(title, style: const TextStyle(fontSize: 16.5, fontWeight: FontWeight.w800, letterSpacing: -0.25)),
-                  const SizedBox(height: 1),
-                  Row(children: [
-                    Text(_pageGroup(), style: TextStyle(fontSize: 10, color: context.mutedColor, fontWeight: FontWeight.w700, letterSpacing: 0.6)),
-                    Text('  /  ', style: TextStyle(fontSize: 10, color: context.mutedColor.withValues(alpha: 0.5))),
-                    Flexible(child: Text(title, style: TextStyle(fontSize: 10.5, color: context.mutedColor), maxLines: 1, overflow: TextOverflow.ellipsis)),
-                  ]),
-                ])),
-                // Database aktif
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
-                  decoration: BoxDecoration(color: context.softBg, borderRadius: BorderRadius.circular(8), border: Border.all(color: context.cardBorder)),
-                  child: Row(mainAxisSize: MainAxisSize.min, children: [
-                    const Icon(Icons.storage_rounded, size: 14, color: AppColors.primary),
-                    const SizedBox(width: 6),
-                    ConstrainedBox(constraints: BoxConstraints(maxWidth: compact ? 110 : 170), child: Text(s.database?.name ?? '-', overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700))),
-                  ]),
-                ),
-                const SizedBox(width: 6),
-                IconButton(
-                  tooltip: 'Notifikasi stok',
-                  onPressed: () => _showLowStock(context),
-                  icon: Badge(
-                    isLabelVisible: _lowCount > 0,
-                    label: Text('$_lowCount', style: const TextStyle(fontSize: 9)),
-                    backgroundColor: AppColors.danger,
-                    child: const Icon(Icons.notifications_none_rounded, size: 20),
-                  ),
-                ),
-                IconButton(
-                  tooltip: dark ? 'Mode terang' : 'Mode gelap',
-                  onPressed: () async {
-                    final notifier = ref.read(themeModeProvider.notifier);
-                    notifier.toggle();
-                    try {
-                      await Settings.set(ref.read(appDatabaseProvider).db, 'theme.mode', ref.read(themeModeProvider) == ThemeMode.dark ? 'dark' : 'light', group: 'tampilan');
-                    } catch (_) {}
-                  },
-                  icon: Icon(dark ? Icons.light_mode_outlined : Icons.dark_mode_outlined, size: 19),
-                ),
-                if (!compact) ...[
-                  const SizedBox(width: 4),
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
-                    decoration: BoxDecoration(color: context.softBg, borderRadius: BorderRadius.circular(8)),
-                    child: Row(mainAxisSize: MainAxisSize.min, children: [
-                      const Icon(Icons.schedule_rounded, size: 13, color: AppColors.slate),
-                      const SizedBox(width: 5),
-                      Text('${Dates.display(now)}  ${Dates.time(now)}', style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600, fontFeatures: [FontFeature.tabularFigures()])),
-                    ]),
-                  ),
-                ],
-                const SizedBox(width: 8),
-                Container(width: 1, height: 24, color: context.cardBorder),
-                const SizedBox(width: 6),
-                PopupMenuButton<String>(
-                  tooltip: 'Profil pengguna',
-                  offset: const Offset(0, 48),
-                  onSelected: (v) => _onProfileAction(context, v),
-                  itemBuilder: _profileMenuItems,
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
-                    child: Row(children: [
-                      _UserAvatar(name: session.user.username, light: true, size: 15),
-                      if (!compact) ...[
-                        const SizedBox(width: 8),
-                        Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.center, children: [
-                          Text(session.user.username, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
-                          Text(session.user.roleName, style: TextStyle(fontSize: 10, color: context.mutedColor)),
-                        ]),
-                      ],
-                      const Icon(Icons.keyboard_arrow_down_rounded, size: 18),
-                    ]),
-                  ),
-                ),
-              ]);
-            }),
-          ),
-          Expanded(child: widget.child),
-        ])),
-      ]),
-    );
-  }
-
-  List<PopupMenuEntry<String>> _profileMenuItems(BuildContext context) {
-    final s = ref.read(sessionProvider);
-    final session = s.session!;
-    return [
-      PopupMenuItem<String>(
-        enabled: false,
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(session.user.fullName.isNotEmpty ? session.user.fullName : session.user.username, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13)),
-          Text('${session.user.username} · ${session.user.roleName}', style: TextStyle(fontSize: 11.5, color: context.mutedColor)),
-        ]),
-      ),
-      const PopupMenuDivider(),
-      const PopupMenuItem(value: 'password', child: ListTile(leading: Icon(Icons.password, size: 18), title: Text('Ubah Password', style: TextStyle(fontSize: 13)), dense: true, contentPadding: EdgeInsets.zero)),
-      const PopupMenuItem(value: 'switch', child: ListTile(leading: Icon(Icons.swap_horiz, size: 18), title: Text('Ganti Database', style: TextStyle(fontSize: 13)), dense: true, contentPadding: EdgeInsets.zero)),
-      const PopupMenuItem(value: 'logout', child: ListTile(leading: Icon(Icons.logout, size: 18, color: AppColors.danger), title: Text('Logout', style: TextStyle(fontSize: 13, color: AppColors.danger)), dense: true, contentPadding: EdgeInsets.zero)),
-    ];
-  }
-
-  Future<void> _onProfileAction(BuildContext context, String action) async {
+  Future<void> _systemAction(String action) async {
     if (action == 'password') {
       context.go('/change-password');
     } else if (action == 'switch') {
@@ -415,95 +234,272 @@ class _AppShellState extends ConsumerState<AppShell> {
     } else if (action == 'logout') {
       final ok = await showConfirmDialog(context, title: 'Logout', message: 'Anda yakin ingin keluar dari aplikasi?', confirmText: 'Logout', danger: true);
       if (ok) ref.read(sessionProvider.notifier).logout();
+    } else if (action == 'theme') {
+      final notifier = ref.read(themeModeProvider.notifier);
+      notifier.toggle();
+      try {
+        await Settings.set(ref.read(appDatabaseProvider).db, 'theme.mode', ref.read(themeModeProvider) == ThemeMode.dark ? 'dark' : 'light', group: 'tampilan');
+      } catch (_) {}
+    } else if (action == 'low') {
+      _showLowStock();
     }
   }
 
-  Future<void> _showLowStock(BuildContext context) async {
+  Future<void> _showLowStock() async {
     List<Map<String, dynamic>> low = [];
-    try { low = await ref.read(inventoryRepoProvider).lowStock(); } catch (_) {}
-    if (!context.mounted) return;
+    try {
+      low = await ref.read(inventoryRepoProvider).lowStock();
+    } catch (_) {}
+    if (!mounted) return;
     await showAppDialog<void>(
-      context: context, title: 'Notifikasi Stok', subtitle: 'Item dengan stok menipis atau habis', width: 580,
+      context: context,
+      title: 'Notifikasi Stok',
+      subtitle: 'Item dengan stok menipis atau habis',
+      width: 580,
       actions: [
         OutlinedButton(onPressed: () { Navigator.of(context).pop(); context.go('/app/inventory'); }, child: const Text('Buka Stok')),
         FilledButton(onPressed: () => Navigator.of(context).pop(), child: const Text('Tutup')),
       ],
       child: low.isEmpty
           ? const EmptyState(icon: Icons.check_circle_outline, title: 'Semua stok aman', message: 'Tidak ada item yang menipis atau habis.')
-          : Column(children: low.take(20).map((m) {
-              final out = m['is_out'] as bool;
-              return ListTile(
-                dense: true, contentPadding: EdgeInsets.zero,
-                leading: Icon(out ? Icons.error_outline : Icons.warning_amber_rounded, color: out ? AppColors.danger : AppColors.warning),
-                title: Text(m['name'].toString(), style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
-                subtitle: Text('${m['code']} · Stok ${Qty.format(m['qty'] as int)} ${m['unit_name']} · Min ${Qty.format(m['min_stock'] as int)}', style: TextStyle(fontSize: 11.5, color: context.mutedColor)),
-                trailing: StatusChip(status: out ? 'cancelled' : 'pending', label: out ? 'Habis' : 'Menipis', color: out ? AppColors.danger : AppColors.warning),
-              );
-            }).toList()),
+          : Column(
+              children: low.take(20).map((m) {
+                final out = m['is_out'] as bool;
+                return ListTile(
+                  dense: true,
+                  contentPadding: EdgeInsets.zero,
+                  leading: Icon(out ? Icons.error_outline : Icons.warning_amber_rounded, color: out ? AppColors.danger : AppColors.warning),
+                  title: Text(m['name'].toString(), style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+                  subtitle: Text('${m['code']} · Stok ${Qty.format(m['qty'] as int)} ${m['unit_name']} · Min ${Qty.format(m['min_stock'] as int)}', style: TextStyle(fontSize: 11.5, color: context.mutedColor)),
+                  trailing: StatusChip(status: out ? 'cancelled' : 'pending', label: out ? 'Habis' : 'Menipis', color: out ? AppColors.danger : AppColors.warning),
+                );
+              }).toList(),
+            ),
     );
   }
-}
-
-class _UserAvatar extends StatelessWidget {
-  const _UserAvatar({required this.name, this.light = false, this.size = 16});
-  final String name;
-  final bool light;
-  final double size;
 
   @override
   Widget build(BuildContext context) {
-    final initial = name.isEmpty ? '?' : name.characters.first.toUpperCase();
+    final s = ref.watch(sessionProvider);
+    final session = s.session;
+    if (session == null) return const SizedBox.shrink();
+    final isPelanggan = session.user.roleName == Permissions.pelanggan;
+    final dark = context.isDark;
+    final now = Dates.now();
+    final barBg = dark ? const Color(0xFF111A2B) : Colors.white;
+
+    final visibleTabs = <int>[
+      for (var i = 0; i < _tabs.length; i++)
+        if (!isPelanggan && _tabs[i].groups.any((g) => g.items.any((it) => _allowed(it, session)))) i,
+    ];
+    if (visibleTabs.isNotEmpty && !visibleTabs.contains(_ribbonIndex)) _ribbonIndex = visibleTabs.first;
+
+    final tabsToShow = _openTabs.where((r) => isPelanggan ? r == '/app/portal' : r != '/app/portal').toList();
+
+    return Scaffold(
+      backgroundColor: barBg,
+      body: Column(children: [
+        // ------------------------------------------------ JUDUL
+        Container(
+          height: 30,
+          color: barBg,
+          padding: const EdgeInsets.symmetric(horizontal: 10),
+          child: Row(children: [
+            ClipRRect(borderRadius: BorderRadius.circular(4), child: Image.asset('assets/images/logo.png', width: 20, height: 20, fit: BoxFit.cover)),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Center(
+                child: Text(
+                  'ACAPOS Desktop, Db : ${s.database?.name ?? '-'}, User : ${session.user.username.toUpperCase()}, Role : ${session.user.roleName}, Versi : $kAppVersion',
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w500),
+                ),
+              ),
+            ),
+          ]),
+        ),
+
+        // ------------------------------------------------ TAB RIBBON
+        Container(
+          height: 28,
+          color: barBg,
+          child: Row(children: [
+            PopupMenuButton<String>(
+              tooltip: 'Menu Sistem',
+              offset: const Offset(0, 28),
+              onSelected: _systemAction,
+              itemBuilder: (_) => [
+                PopupMenuItem<String>(
+                  enabled: false,
+                  child: Text('${session.user.fullName.isNotEmpty ? session.user.fullName : session.user.username} · ${session.user.roleName}', style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 12.5)),
+                ),
+                const PopupMenuDivider(),
+                const PopupMenuItem(value: 'password', child: ListTile(leading: Icon(Icons.password, size: 18), title: Text('Ubah Password', style: TextStyle(fontSize: 13)), dense: true, contentPadding: EdgeInsets.zero)),
+                const PopupMenuItem(value: 'switch', child: ListTile(leading: Icon(Icons.swap_horiz, size: 18), title: Text('Ganti Database', style: TextStyle(fontSize: 13)), dense: true, contentPadding: EdgeInsets.zero)),
+                PopupMenuItem(value: 'theme', child: ListTile(leading: Icon(dark ? Icons.light_mode_outlined : Icons.dark_mode_outlined, size: 18), title: Text(dark ? 'Mode Terang' : 'Mode Gelap', style: const TextStyle(fontSize: 13)), dense: true, contentPadding: EdgeInsets.zero)),
+                const PopupMenuItem(value: 'logout', child: ListTile(leading: Icon(Icons.logout, size: 18, color: AppColors.danger), title: Text('Logout', style: TextStyle(fontSize: 13, color: AppColors.danger)), dense: true, contentPadding: EdgeInsets.zero)),
+              ],
+              child: Container(
+                height: 28,
+                padding: const EdgeInsets.symmetric(horizontal: 14),
+                color: kRibbonBlue,
+                alignment: Alignment.center,
+                child: const Row(mainAxisSize: MainAxisSize.min, children: [
+                  Icon(Icons.menu_open_rounded, size: 16, color: Colors.white),
+                  SizedBox(width: 6),
+                  Text('Sistem', style: TextStyle(color: Colors.white, fontSize: 12.5, fontWeight: FontWeight.w600)),
+                  Icon(Icons.arrow_drop_down, size: 16, color: Colors.white),
+                ]),
+              ),
+            ),
+            if (isPelanggan)
+              const Padding(padding: EdgeInsets.only(left: 14), child: Text('Portal Pelanggan', style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: kRibbonBlue)))
+            else
+              for (final i in visibleTabs)
+                InkWell(
+                  onTap: () => setState(() => _ribbonIndex = i),
+                  child: Container(
+                    height: 28,
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      border: _ribbonIndex == i
+                          ? Border(top: const BorderSide(color: kRibbonBlue, width: 2), left: BorderSide(color: context.cardBorder), right: BorderSide(color: context.cardBorder))
+                          : null,
+                    ),
+                    child: Text(_tabs[i].title, style: TextStyle(fontSize: 12.5, fontWeight: _ribbonIndex == i ? FontWeight.w700 : FontWeight.w500, color: _ribbonIndex == i ? kRibbonBlue : null)),
+                  ),
+                ),
+            const Spacer(),
+            IconButton(
+              tooltip: 'Notifikasi stok',
+              visualDensity: VisualDensity.compact,
+              onPressed: _showLowStock,
+              icon: Badge(
+                isLabelVisible: _lowCount > 0,
+                label: Text('$_lowCount', style: const TextStyle(fontSize: 9)),
+                backgroundColor: AppColors.danger,
+                child: const Icon(Icons.notifications_none_rounded, size: 19),
+              ),
+            ),
+            const SizedBox(width: 6),
+          ]),
+        ),
+
+        // ------------------------------------------------ PANEL RIBBON
+        Container(
+          height: 108,
+          decoration: BoxDecoration(
+            color: dark ? const Color(0xFF16213A) : const Color(0xFFFAFBFD),
+            border: Border(top: BorderSide(color: context.cardBorder), bottom: BorderSide(color: context.cardBorder)),
+          ),
+          child: SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              if (isPelanggan)
+                _ribbonGroup('Akun', const [_RibbonItem('Portal\nSaya', '/app/portal', Icons.person_rounded, _blue)], session)
+              else ...[
+                _ribbonGroup('Utama', const [_dashboardItem], session),
+                if (visibleTabs.contains(_ribbonIndex))
+                  for (final g in _tabs[_ribbonIndex].groups) _ribbonGroup(g.title, g.items, session),
+              ],
+            ]),
+          ),
+        ),
+
+        // ------------------------------------------------ TAB DOKUMEN
+        Container(
+          height: 28,
+          color: dark ? const Color(0xFF0F1A2E) : const Color(0xFFF1F5F9),
+          child: ListView(scrollDirection: Axis.horizontal, children: [
+            for (final r in tabsToShow)
+              InkWell(
+                onTap: () => context.go(r),
+                child: Container(
+                  padding: const EdgeInsets.only(left: 12, right: 4),
+                  alignment: Alignment.center,
+                  color: widget.location == r ? kRibbonBlue : Colors.transparent,
+                  child: Row(mainAxisSize: MainAxisSize.min, children: [
+                    Text(_routeTitles[r] ?? r, style: TextStyle(fontSize: 12.3, fontWeight: FontWeight.w600, color: widget.location == r ? Colors.white : null)),
+                    if (r != '/app/dashboard' && r != '/app/portal')
+                      InkWell(
+                        onTap: () => _closeTab(r),
+                        child: Padding(padding: const EdgeInsets.all(5), child: Icon(Icons.close, size: 13, color: widget.location == r ? Colors.white : context.mutedColor)),
+                      )
+                    else
+                      const SizedBox(width: 8),
+                  ]),
+                ),
+              ),
+          ]),
+        ),
+        Container(height: 3, color: kRibbonBlue),
+
+        // ------------------------------------------------ KONTEN
+        Expanded(child: Container(color: Theme.of(context).scaffoldBackgroundColor, child: widget.child)),
+
+        // ------------------------------------------------ STATUS BAR
+        Container(
+          height: 24,
+          color: kRibbonBlue,
+          padding: const EdgeInsets.symmetric(horizontal: 10),
+          child: Row(children: [
+            Expanded(child: Text(_shortcutHint(widget.location), overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontSize: 11.5))),
+            Text('${Dates.date(now)} ${Dates.time(now)}  [$kAppVersion]', style: const TextStyle(color: Colors.white, fontSize: 11.5)),
+          ]),
+        ),
+      ]),
+    );
+  }
+
+  Widget _ribbonGroup(String title, List<_RibbonItem> items, SessionUser session) {
+    final allowed = items.where((it) => _allowed(it, session)).toList();
+    if (allowed.isEmpty) return const SizedBox.shrink();
     return Container(
-      width: size * 2, height: size * 2,
-      decoration: BoxDecoration(
-        color: light ? AppColors.primary.withValues(alpha: 0.1) : AppColors.warning.withValues(alpha: 0.9),
-        shape: BoxShape.circle,
-      ),
-      alignment: Alignment.center,
-      child: Text(initial, style: TextStyle(color: light ? AppColors.primary : Colors.white, fontWeight: FontWeight.w800, fontSize: size * 0.82)),
+      padding: const EdgeInsets.symmetric(horizontal: 6),
+      decoration: BoxDecoration(border: Border(right: BorderSide(color: context.cardBorder))),
+      child: Column(children: [
+        Expanded(
+          child: Row(children: [
+            for (final it in allowed) _RibbonButton(item: it, active: widget.location == it.route, onTap: () => context.go(it.route)),
+          ]),
+        ),
+        Padding(padding: const EdgeInsets.only(bottom: 3), child: Text(title, style: TextStyle(fontSize: 11, color: context.mutedColor))),
+      ]),
     );
   }
 }
 
-class _SideItem extends StatelessWidget {
-  const _SideItem({required this.item, required this.active, this.collapsed = false, required this.onTap});
-  final _NavItem item;
+class _RibbonButton extends StatelessWidget {
+  const _RibbonButton({required this.item, required this.active, required this.onTap});
+  final _RibbonItem item;
   final bool active;
-  final bool collapsed;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    final color = active ? Colors.white : const Color(0xFFB6C2D4);
-    final content = Padding(
-      padding: EdgeInsets.symmetric(horizontal: collapsed ? 0 : 10, vertical: 9.5),
-      child: Row(mainAxisAlignment: collapsed ? MainAxisAlignment.center : MainAxisAlignment.start, children: [
-        Icon(item.icon, size: 18.5, color: color),
-        if (!collapsed) ...[
-          const SizedBox(width: 10),
-          Expanded(child: Text(item.label, style: TextStyle(color: color, fontSize: 12.5, fontWeight: active ? FontWeight.w700 : FontWeight.w500, letterSpacing: active ? 0.05 : 0), maxLines: 1, overflow: TextOverflow.ellipsis)),
-          if (active) Container(width: 6, height: 6, decoration: const BoxDecoration(color: Color(0xFF93C5FD), shape: BoxShape.circle)),
-        ],
-      ]),
-    );
-    final tile = Padding(
-      padding: const EdgeInsets.only(bottom: 2),
-      child: Material(
-        color: active ? Colors.white.withValues(alpha: 0.13) : Colors.transparent,
-        borderRadius: BorderRadius.circular(9),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(9),
-          hoverColor: Colors.white.withValues(alpha: 0.07),
-          onTap: onTap,
-          child: Stack(children: [
-            content,
-            if (active)
-              Positioned(left: 0, top: 8, bottom: 8, child: Container(width: 3, decoration: BoxDecoration(color: const Color(0xFF8FA8FF), borderRadius: BorderRadius.circular(2)))),
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 4),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(4),
+        hoverColor: kRibbonBlue.withValues(alpha: 0.10),
+        onTap: onTap,
+        child: Container(
+          width: 76,
+          padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 4),
+          decoration: BoxDecoration(
+            color: active ? kRibbonBlue.withValues(alpha: 0.14) : null,
+            border: active ? Border.all(color: kRibbonBlue.withValues(alpha: 0.5)) : null,
+            borderRadius: BorderRadius.circular(4),
+          ),
+          child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+            Icon(item.icon, size: 28, color: item.color),
+            const SizedBox(height: 3),
+            Text(item.label, textAlign: TextAlign.center, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 11.5, height: 1.1)),
           ]),
         ),
       ),
     );
-    return collapsed ? Tooltip(message: item.label, child: tile) : tile;
   }
 }
 
