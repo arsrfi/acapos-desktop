@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../application/providers.dart';
 import '../../core/app_theme.dart';
@@ -12,6 +13,7 @@ import '../../core/services.dart';
 import '../../domain/models.dart';
 import '../widgets/app_shell.dart';
 import '../widgets/common.dart';
+import '../widgets/item_picker.dart';
 import '../widgets/receipt_dialog.dart';
 
 String _moneyInput(int cents) => cents % 100 == 0 ? (cents ~/ 100).toString() : (cents / 100).toStringAsFixed(2);
@@ -24,9 +26,11 @@ class PosPage extends ConsumerStatefulWidget {
 
 class _PosPageState extends ConsumerState<PosPage> {
   final _searchCtrl = TextEditingController();
+  final _qtyEntryCtrl = TextEditingController(text: '1');
   final _searchFocus = FocusNode();
   Timer? _debounce;
   int _searchSeq = 0;
+  int _selectedCartIdx = -1;
 
   List<Map<String, dynamic>> _items = [];
   List<Map<String, dynamic>> _types = [];
@@ -57,6 +61,7 @@ class _PosPageState extends ConsumerState<PosPage> {
   void dispose() {
     _debounce?.cancel();
     _searchCtrl.dispose();
+    _qtyEntryCtrl.dispose();
     _searchFocus.dispose();
     super.dispose();
   }
@@ -114,11 +119,12 @@ class _PosPageState extends ConsumerState<PosPage> {
     _searchFocus.requestFocus();
   }
 
-  Future<void> _addItem(Map<String, dynamic> item) async {
+  Future<void> _addItem(Map<String, dynamic> item, {int? overrideQty}) async {
     final itemId = item['id'] as int;
     final effect = item['stock_effect'] as String;
-    if (effect == StockEffects.inventory && (item['stock_qty'] as int) <= 0 && !_allowNegative) {
-      showAppSnack(context, 'Stok ${item['name']} habis.', error: true);
+    final addQty = overrideQty ?? (int.tryParse(_qtyEntryCtrl.text.trim()) ?? 1).clamp(1, 999999);
+    if (effect == StockEffects.inventory && (item['stock_qty'] as int) < addQty && !_allowNegative) {
+      showAppSnack(context, 'Stok ${item['name']} tidak mencukupi (tersedia ${item['stock_qty']}).', error: true);
       return;
     }
     if (!_unitCache.containsKey(itemId)) {
@@ -131,15 +137,18 @@ class _PosPageState extends ConsumerState<PosPage> {
     final idx = _cart.indexWhere((l) => l.itemId == itemId && l.unitId == base['unit_id'] && l.price == price && l.discount == 0 && l.notes.isEmpty && l.orderDetailId == null);
     setState(() {
       if (idx >= 0) {
-        _cart[idx].qty += 1;
+        _cart[idx].qty += addQty;
+        _selectedCartIdx = idx;
       } else {
         _cart.add(CartLine(
           itemId: itemId, code: item['code'] as String, name: item['name'] as String, stockEffect: effect,
-          unitId: base['unit_id'] as int, unitName: base['unit_name'] as String, qty: 1,
+          unitId: base['unit_id'] as int, unitName: base['unit_name'] as String, qty: addQty,
           conversion: 1, price: price, availableStock: item['stock_qty'] as int,
           imagePath: item['image_path'] as String?,
         ));
+        _selectedCartIdx = _cart.length - 1;
       }
+      _qtyEntryCtrl.text = '1';
     });
   }
 
@@ -233,7 +242,8 @@ class _PosPageState extends ConsumerState<PosPage> {
   void _clearCart() {
     setState(() {
       _cart.clear(); _billDiscount = 0; _extraFee = 0; _notes = ''; _saleOrderId = null;
-      _customerId = null; _customerName = 'Pelanggan Umum';
+      _customerId = null; _customerName = 'Pelanggan Umum'; _selectedCartIdx = -1;
+      _qtyEntryCtrl.text = '1';
     });
   }
 
@@ -645,167 +655,396 @@ class _PosPageState extends ConsumerState<PosPage> {
     final s = ref.watch(sessionProvider);
     if (!s.can('pos.use') && !s.can('sales.create')) return const AccessDenied();
     if (_initializing) return const Center(child: CircularProgressIndicator());
+    final paths = ref.read(appPathsProvider);
+    final dbId = s.database?.id ?? '';
+    final selLine = (_selectedCartIdx >= 0 && _selectedCartIdx < _cart.length) ? _cart[_selectedCartIdx] : (_cart.isNotEmpty ? _cart.last : null);
+    final selImage = selLine == null ? '' : resolveItemImage(paths, dbId, selLine.imagePath);
+
     return CallbackShortcuts(
       bindings: {
         const SingleActivator(LogicalKeyboardKey.f2): () => _searchFocus.requestFocus(),
+        const SingleActivator(LogicalKeyboardKey.f3): () async {
+          if (_selectedCartIdx >= 0 && _selectedCartIdx < _cart.length) {
+            await _editLine(_selectedCartIdx);
+          } else {
+            final picked = await showItemPicker(context, ref);
+            if (picked != null && mounted) await _addItem(picked);
+          }
+        },
+        const SingleActivator(LogicalKeyboardKey.f12): _openPayment,
+        const SingleActivator(LogicalKeyboardKey.digit1, control: true): () { if (_cart.isNotEmpty) _holdCart(); },
+        const SingleActivator(LogicalKeyboardKey.digit2, control: true): _openHeldList,
         const SingleActivator(LogicalKeyboardKey.escape): () { _searchCtrl.clear(); _loadItems(); },
       },
       child: Focus(
         autofocus: true,
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(18, 14, 18, 16),
-          child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            // ---------------------------------------------------------- LEFT: PRODUCTS
-            Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              Row(children: [
-                Expanded(child: TextField(
-                  controller: _searchCtrl, focusNode: _searchFocus, onChanged: _onSearchChanged, onSubmitted: _onSearchSubmitted,
-                  decoration: InputDecoration(
-                    hintText: 'Cari nama / kode item atau scan barcode lalu Enter...  (F2)',
-                    prefixIcon: const Icon(Icons.qr_code_scanner_rounded, size: 19),
-                    suffixIcon: _searchCtrl.text.isEmpty ? null : IconButton(icon: const Icon(Icons.close, size: 17), onPressed: () { _searchCtrl.clear(); _loadItems(); }),
-                  ),
-                )),
-                const SizedBox(width: 8),
-                SizedBox(height: 42, child: OutlinedButton.icon(onPressed: _openHeldList, icon: const Icon(Icons.pause_circle_outline, size: 17), label: const Text('Hold'))),
-              ]),
-              const SizedBox(height: 10),
-              SizedBox(
-                height: 34,
-                child: ListView(scrollDirection: Axis.horizontal, children: [
-                  Padding(padding: const EdgeInsets.only(right: 6), child: ChoiceChip(label: const Text('Semua'), selected: _typeFilter == null, onSelected: (_) { setState(() => _typeFilter = null); _loadItems(); })),
-                  for (final t in _types) Padding(padding: const EdgeInsets.only(right: 6), child: ChoiceChip(label: Text(t['name'].toString()), selected: _typeFilter == t['id'], onSelected: (_) { setState(() => _typeFilter = t['id'] as int); _loadItems(); })),
-                ]),
-              ),
-              const SizedBox(height: 4),
-              Row(children: [
-                Text('${_items.length} item', style: TextStyle(fontSize: 11.5, color: context.mutedColor, fontWeight: FontWeight.w600)),
-                const Spacer(),
-                if (_itemsLoading) const SizedBox(width: 13, height: 13, child: CircularProgressIndicator(strokeWidth: 2)),
-              ]),
-              const SizedBox(height: 6),
-              Expanded(
-                child: _items.isEmpty && !_itemsLoading
-                    ? const EmptyState(icon: Icons.search_off, title: 'Item tidak ditemukan', message: 'Ubah kata kunci pencarian atau tambahkan item di menu Master Item.')
-                    : LayoutBuilder(builder: (ctx, cons) {
-                        final cols = cons.maxWidth >= 980 ? 4 : (cons.maxWidth >= 720 ? 3 : 2);
-                        final w = (cons.maxWidth - 10 * (cols - 1)) / cols;
-                        return GridView.builder(
-                          padding: const EdgeInsets.only(bottom: 6),
-                          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: cols, crossAxisSpacing: 10, mainAxisSpacing: 10, mainAxisExtent: 150, childAspectRatio: w / 150),
-                          itemCount: _items.length,
-                          itemBuilder: (ctx, i) => _ProductCard(
-                            item: _items[i],
-                            imagePath: resolveItemImage(ref.read(appPathsProvider), ref.read(sessionProvider).database?.id ?? '', _items[i]['image_path'] as String?),
-                            onTap: () => _addItem(_items[i]),
-                          ),
-                        );
-                      }),
-              ),
-            ])),
-            const SizedBox(width: 16),
-
-            // ---------------------------------------------------------- RIGHT: CART
-            Container(
-              width: 430,
-              decoration: BoxDecoration(color: context.cardBg, borderRadius: BorderRadius.circular(12), border: Border.all(color: context.cardBorder)),
-              child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(14, 12, 10, 8),
-                  child: Row(children: [
-                    const Icon(Icons.shopping_cart_checkout_rounded, size: 19, color: AppColors.primary),
-                    const SizedBox(width: 7),
-                    const Text('Keranjang', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800)),
-                    const SizedBox(width: 7),
-                    Container(padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2), decoration: BoxDecoration(color: AppColors.primary.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(12)), child: Text('${_cart.fold<int>(0, (s, l) => s + l.qty)}', style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w800, color: AppColors.primary))),
-                    const Spacer(),
-                    TextButton.icon(onPressed: _openShiftDialog, icon: Icon(_shiftId == null ? Icons.lock_open_rounded : Icons.lock_outline_rounded, size: 15, color: _shiftId == null ? AppColors.warning : AppColors.success), label: Text(_shiftId == null ? 'Buka Shift' : 'Shift Aktif', style: TextStyle(fontSize: 11.5, color: _shiftId == null ? AppColors.warning : AppColors.success, fontWeight: FontWeight.w700)), style: TextButton.styleFrom(padding: const EdgeInsets.symmetric(horizontal: 6))),
-                    IconButton(tooltip: 'Kosongkan keranjang', onPressed: _cart.isEmpty ? null : _clearWithConfirm, icon: const Icon(Icons.delete_sweep_outlined, size: 19)),
-                  ]),
-                ),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
-                  child: Row(children: [
-                    InkWell(
-                      borderRadius: BorderRadius.circular(8), onTap: _pickCustomer,
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 7),
-                        decoration: BoxDecoration(color: context.softBg, borderRadius: BorderRadius.circular(8)),
-                        child: Row(mainAxisSize: MainAxisSize.min, children: [const Icon(Icons.person_outline, size: 16, color: AppColors.primary), const SizedBox(width: 5), ConstrainedBox(constraints: const BoxConstraints(maxWidth: 190), child: Text(_customerName, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700))), const Icon(Icons.expand_more, size: 15)]),
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: OutlinedButton.icon(onPressed: _takeFromOrder, icon: const Icon(Icons.assignment_outlined, size: 15), label: const Text('Ambil dari Pesanan', style: TextStyle(fontSize: 11.5), overflow: TextOverflow.ellipsis), style: OutlinedButton.styleFrom(padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 9)),
-                      ),
-                    ),
-                  ]),
-                ),
-                if (_saleOrderId != null)
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(12, 0, 12, 6),
-                    child: Container(padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5), decoration: BoxDecoration(color: AppColors.warning.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(6)), child: const Row(children: [Icon(Icons.assignment_turned_in_outlined, size: 14, color: AppColors.warning), SizedBox(width: 5), Expanded(child: Text('Keranjang diambil dari Sales Order. Qty mengikuti sisa pesanan.', style: TextStyle(fontSize: 11, color: AppColors.warning, fontWeight: FontWeight.w600)))])),
-                  ),
-                Divider(height: 1, color: context.cardBorder),
+          padding: const EdgeInsets.fromLTRB(14, 10, 14, 10),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            // ---------------------------------------------------------- TOP HEADER + LCD GRAND TOTAL (Gaya Ketoko)
+            AppCard(
+              padding: const EdgeInsets.all(12),
+              child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Expanded(
-                  child: _cart.isEmpty
-                      ? const EmptyState(icon: Icons.add_shopping_cart_outlined, title: 'Keranjang kosong', message: 'Klik item di sebelah kiri atau scan barcode untuk menambahkan.')
-                      : ListView.separated(
-                          padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
-                          itemCount: _cart.length,
-                          separatorBuilder: (_, _) => const SizedBox(height: 6),
-                          itemBuilder: (ctx, i) => _CartRow(line: _cart[i], onMinus: () => _changeQty(i, -1), onPlus: () => _changeQty(i, 1), onEdit: () => _editLine(i), onRemove: () => setState(() => _cart.removeAt(i))),
+                  flex: 6,
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Wrap(spacing: 12, runSpacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: [
+                      Row(mainAxisSize: MainAxisSize.min, children: [
+                        const SizedBox(width: 92, child: Text('No Transaksi :', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600))),
+                        Container(
+                          width: 115,
+                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                          decoration: BoxDecoration(color: context.softBg, borderRadius: BorderRadius.circular(6), border: Border.all(color: context.cardBorder)),
+                          child: const Text('Auto', style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700)),
                         ),
-                ),
-                Divider(height: 1, color: context.cardBorder),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(14, 8, 14, 10),
-                  child: Column(children: [
-                    _TotalRow(label: 'Subtotal (${_cart.length} baris)', value: Money.format(_subtotal)),
-                    if (_lineDiscounts > 0) _TotalRow(label: 'Diskon item', value: '-${Money.format(_lineDiscounts)}', color: AppColors.danger),
-                    if (_billDiscount > 0) _TotalRow(label: 'Diskon tambahan', value: '-${Money.format(_billDiscount)}', color: AppColors.danger),
-                    _TotalRow(label: 'Pajak (${(_taxRateBp / 100).toStringAsFixed(_taxRateBp % 100 == 0 ? 0 : 2)}%)', value: Money.format(_tax), onTap: _editAdjustments),
-                    if (_extraFee > 0) _TotalRow(label: 'Biaya tambahan', value: Money.format(_extraFee)),
-                    Padding(padding: const EdgeInsets.symmetric(vertical: 5), child: Divider(color: context.cardBorder)),
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-                      decoration: BoxDecoration(
-                        gradient: LinearGradient(colors: [AppColors.primary.withValues(alpha: 0.1), AppColors.primary.withValues(alpha: 0.04)], begin: Alignment.centerLeft, end: Alignment.centerRight),
-                        borderRadius: BorderRadius.circular(9),
-                        border: Border.all(color: AppColors.primary.withValues(alpha: 0.18)),
-                      ),
-                      child: Row(children: [
-                        const Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                          Text('GRAND TOTAL', style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w800, letterSpacing: 0.8, color: AppColors.primary)),
-                          Text('Jumlah yang harus dibayar', style: TextStyle(fontSize: 10, color: AppColors.slate)),
-                        ])),
-                        FittedBox(fit: BoxFit.scaleDown, child: Text(Money.format(_total < 0 ? 0 : _total), style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w900, color: AppColors.primary, letterSpacing: -0.6))),
+                        const SizedBox(width: 8),
+                        OutlinedButton.icon(
+                          style: OutlinedButton.styleFrom(padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8), minimumSize: Size.zero),
+                          onPressed: _openShiftDialog,
+                          icon: Icon(_shiftId == null ? Icons.lock_open_rounded : Icons.lock_outline_rounded, size: 15, color: _shiftId == null ? AppColors.warning : AppColors.success),
+                          label: Text(_shiftId == null ? 'Buka Shift' : 'Shift Aktif', style: TextStyle(fontSize: 11.5, color: _shiftId == null ? AppColors.warning : AppColors.success, fontWeight: FontWeight.w700)),
+                        ),
                       ]),
-                    ),
-                    const SizedBox(height: 8),
-                    Row(children: [
-                      Expanded(child: OutlinedButton.icon(onPressed: _editAdjustments, icon: const Icon(Icons.tune, size: 15), label: const Text('Diskon / Pajak / Biaya', style: TextStyle(fontSize: 11.5)), style: OutlinedButton.styleFrom(padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 10)))),
-                      const SizedBox(width: 6),
-                      Expanded(child: OutlinedButton.icon(onPressed: _cart.isEmpty ? null : _holdCart, icon: const Icon(Icons.pause_circle_outline, size: 15), label: const Text('Hold', style: TextStyle(fontSize: 11.5)), style: OutlinedButton.styleFrom(padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 10)))),
+                      Row(mainAxisSize: MainAxisSize.min, children: [
+                        const Text('Tanggal : ', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                          decoration: BoxDecoration(color: context.softBg, borderRadius: BorderRadius.circular(6), border: Border.all(color: context.cardBorder)),
+                          child: Text(Dates.displayTime(Dates.now()), style: const TextStyle(fontSize: 12)),
+                        ),
+                      ]),
                     ]),
                     const SizedBox(height: 8),
-                    SizedBox(
-                      height: 48, width: double.infinity,
-                      child: FilledButton.icon(
-                        onPressed: _cart.isEmpty || _saving ? null : _openPayment,
-                        icon: _saving ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white)) : const Icon(Icons.payments_rounded, size: 20),
-                        label: Text(_saving ? 'Menyimpan transaksi...' : 'Bayar & Simpan  ·  ${Money.format(_total < 0 ? 0 : _total)}', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800)),
-                        style: FilledButton.styleFrom(backgroundColor: AppColors.primary),
+                    Wrap(spacing: 12, runSpacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: [
+                      Row(mainAxisSize: MainAxisSize.min, children: [
+                        const SizedBox(width: 92, child: Text('Pelanggan :', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600))),
+                        InkWell(
+                          onTap: _pickCustomer,
+                          borderRadius: BorderRadius.circular(6),
+                          child: Container(
+                            width: 195,
+                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                            decoration: BoxDecoration(color: context.inputBg, borderRadius: BorderRadius.circular(6), border: Border.all(color: context.cardBorder)),
+                            child: Row(children: [
+                              Expanded(child: Text(_customerName, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700))),
+                              const Icon(Icons.search, size: 16, color: AppColors.primary),
+                            ]),
+                          ),
+                        ),
+                        const SizedBox(width: 6),
+                        OutlinedButton.icon(
+                          style: OutlinedButton.styleFrom(padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8), minimumSize: Size.zero),
+                          onPressed: _takeFromOrder,
+                          icon: const Icon(Icons.assignment_outlined, size: 15),
+                          label: const Text('Ambil SO', style: TextStyle(fontSize: 11.5)),
+                        ),
+                      ]),
+                    ]),
+                    const SizedBox(height: 8),
+                    Row(children: [
+                      const SizedBox(width: 62, child: Text('Jumlah :', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600))),
+                      SizedBox(
+                        width: 68,
+                        child: TextField(
+                          controller: _qtyEntryCtrl,
+                          keyboardType: TextInputType.number,
+                          textAlign: TextAlign.right,
+                          style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700),
+                          decoration: const InputDecoration(isDense: true, contentPadding: EdgeInsets.symmetric(horizontal: 8, vertical: 8)),
+                        ),
                       ),
-                    ),
+                      const SizedBox(width: 12),
+                      const Text('Kode Item : ', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
+                      Expanded(
+                        child: TextField(
+                          controller: _searchCtrl,
+                          focusNode: _searchFocus,
+                          onChanged: _onSearchChanged,
+                          onSubmitted: _onSearchSubmitted,
+                          style: const TextStyle(fontSize: 12.5),
+                          decoration: InputDecoration(
+                            hintText: 'Scan barcode / ketik kode lalu Enter (F2)',
+                            prefixIcon: const Icon(Icons.qr_code_scanner_rounded, size: 17),
+                            suffixIcon: _searchCtrl.text.isEmpty ? null : IconButton(icon: const Icon(Icons.close, size: 16), onPressed: () { _searchCtrl.clear(); _loadItems(); }),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 6),
+                      OutlinedButton.icon(
+                        style: OutlinedButton.styleFrom(padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10), minimumSize: Size.zero),
+                        onPressed: () async {
+                          final picked = await showItemPicker(context, ref);
+                          if (picked != null && mounted) await _addItem(picked);
+                        },
+                        icon: const Icon(Icons.manage_search_rounded, size: 17),
+                        label: const Text('Cari', style: TextStyle(fontSize: 12)),
+                      ),
+                    ]),
                   ]),
                 ),
+                const SizedBox(width: 14),
+                // Big LCD Display
+                Expanded(
+                  flex: 4,
+                  child: Container(
+                    height: 116,
+                    padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
+                    decoration: BoxDecoration(
+                      color: context.isDark ? const Color(0xFF0A1424) : const Color(0xFFF8FAFC),
+                      borderRadius: BorderRadius.circular(8),
+                      border: Border.all(color: context.cardBorder, width: 1.5),
+                    ),
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.end, mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+                      Row(children: [
+                        StatusChip(
+                          status: _saleOrderId != null ? 'pending' : 'approved',
+                          label: _saleOrderId != null ? 'Dari Sales Order' : '${_cart.fold<int>(0, (s, l) => s + l.qty)} Item di Keranjang',
+                        ),
+                        const Spacer(),
+                        Text(s.session?.user.username.toUpperCase() ?? '', style: TextStyle(fontSize: 11, color: context.mutedColor, fontWeight: FontWeight.w700)),
+                      ]),
+                      FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.centerRight,
+                        child: Text(
+                          Money.format(_total < 0 ? 0 : _total),
+                          style: const TextStyle(fontSize: 38, fontWeight: FontWeight.w900, letterSpacing: -0.8, color: AppColors.primary),
+                        ),
+                      ),
+                    ]),
+                  ),
+                ),
+              ]),
+            ),
+            const SizedBox(height: 8),
+
+            // ---------------------------------------------------------- MIDDLE: CART TABLE + QUICK CATALOG
+            Expanded(
+              child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                // CART TABLE
+                Expanded(
+                  flex: 7,
+                  child: AppCard(
+                    padding: EdgeInsets.zero,
+                    child: _cart.isEmpty
+                        ? const EmptyState(
+                            icon: Icons.add_shopping_cart_outlined,
+                            title: 'Belum ada item transaksi',
+                            message: 'Scan barcode pada kolom Kode Item atau klik item dari katalog cepat di sebelah kanan.',
+                          )
+                        : SingleChildScrollView(
+                            child: AppTable(
+                              minWidth: 740,
+                              columns: const [
+                                DataColumn(label: Text('No.')),
+                                DataColumn(label: Text('Kode Item')),
+                                DataColumn(label: Text('Nama Item')),
+                                DataColumn(label: Text('Jumlah'), numeric: true),
+                                DataColumn(label: Text('Satuan')),
+                                DataColumn(label: Text('Harga'), numeric: true),
+                                DataColumn(label: Text('Pot.'), numeric: true),
+                                DataColumn(label: Text('Total'), numeric: true),
+                                DataColumn(label: Text('Aksi')),
+                              ],
+                              rows: [
+                                for (var i = 0; i < _cart.length; i++)
+                                  DataRow(
+                                    selected: i == _selectedCartIdx,
+                                    onSelectChanged: (_) => setState(() => _selectedCartIdx = i),
+                                    cells: [
+                                      DataCell(Text('${i + 1}', style: const TextStyle(fontWeight: FontWeight.w700))),
+                                      DataCell(Text(_cart[i].code, style: const TextStyle(fontSize: 12))),
+                                      DataCell(ConstrainedBox(
+                                        constraints: const BoxConstraints(maxWidth: 210),
+                                        child: Text(_cart[i].name, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 12.5)),
+                                      )),
+                                      DataCell(Row(mainAxisSize: MainAxisSize.min, children: [
+                                        InkWell(onTap: () => _changeQty(i, -1), child: const Padding(padding: EdgeInsets.all(3), child: Icon(Icons.remove_circle_outline, size: 16))),
+                                        Padding(padding: const EdgeInsets.symmetric(horizontal: 5), child: Text('${_cart[i].qty}', style: const TextStyle(fontWeight: FontWeight.w800))),
+                                        InkWell(onTap: () => _changeQty(i, 1), child: const Padding(padding: EdgeInsets.all(3), child: Icon(Icons.add_circle_outline, size: 16, color: AppColors.primary))),
+                                      ])),
+                                      DataCell(Text(_cart[i].unitName, style: const TextStyle(fontSize: 12))),
+                                      DataCell(MoneyText(_cart[i].price)),
+                                      DataCell(MoneyText(_cart[i].discount, color: _cart[i].discount > 0 ? AppColors.danger : null)),
+                                      DataCell(MoneyText(_cart[i].net, bold: true)),
+                                      DataCell(Row(mainAxisSize: MainAxisSize.min, children: [
+                                        IconButton(tooltip: 'Edit baris', onPressed: () => _editLine(i), icon: const Icon(Icons.edit_outlined, size: 16)),
+                                        IconButton(
+                                          tooltip: 'Hapus baris',
+                                          onPressed: () => setState(() {
+                                            _cart.removeAt(i);
+                                            if (_selectedCartIdx >= _cart.length) _selectedCartIdx = _cart.length - 1;
+                                          }),
+                                          icon: const Icon(Icons.delete_outline, size: 16, color: AppColors.danger),
+                                        ),
+                                      ])),
+                                    ],
+                                  ),
+                              ],
+                            ),
+                          ),
+                  ),
+                ),
+                const SizedBox(width: 8),
+
+                // RIGHT: ITEM THUMBNAIL + QUICK CATALOG
+                SizedBox(
+                  width: 335,
+                  child: AppCard(
+                    padding: const EdgeInsets.all(10),
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                      if (selLine != null) ...[
+                        Container(
+                          padding: const EdgeInsets.all(8),
+                          decoration: BoxDecoration(color: context.softBg, borderRadius: BorderRadius.circular(8), border: Border.all(color: context.cardBorder)),
+                          child: Row(children: [
+                            ItemThumb(path: selImage, size: 52, radius: 6),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                                Text(selLine.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w800)),
+                                Text('${selLine.code} · ${selLine.qty} ${selLine.unitName}', style: TextStyle(fontSize: 11, color: context.mutedColor)),
+                                MoneyText(selLine.net, bold: true, color: AppColors.primary, size: 13),
+                              ]),
+                            ),
+                          ]),
+                        ),
+                        const SizedBox(height: 8),
+                      ],
+                      SizedBox(
+                        height: 30,
+                        child: ListView(scrollDirection: Axis.horizontal, children: [
+                          Padding(padding: const EdgeInsets.only(right: 5), child: ChoiceChip(label: const Text('Semua', style: TextStyle(fontSize: 11.5)), selected: _typeFilter == null, onSelected: (_) { setState(() => _typeFilter = null); _loadItems(); })),
+                          for (final t in _types) Padding(padding: const EdgeInsets.only(right: 5), child: ChoiceChip(label: Text(t['name'].toString(), style: const TextStyle(fontSize: 11.5)), selected: _typeFilter == t['id'], onSelected: (_) { setState(() => _typeFilter = t['id'] as int); _loadItems(); })),
+                        ]),
+                      ),
+                      const SizedBox(height: 6),
+                      Expanded(
+                        child: _itemsLoading
+                            ? const Center(child: CircularProgressIndicator())
+                            : _items.isEmpty
+                                ? const EmptyState(icon: Icons.search_off, title: 'Item kosong')
+                                : GridView.builder(
+                                    gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 2, crossAxisSpacing: 6, mainAxisSpacing: 6, mainAxisExtent: 118),
+                                    itemCount: _items.length,
+                                    itemBuilder: (ctx, i) => _ProductCard(
+                                      item: _items[i],
+                                      imagePath: resolveItemImage(paths, dbId, _items[i]['image_path'] as String?),
+                                      onTap: () => _addItem(_items[i]),
+                                    ),
+                                  ),
+                      ),
+                    ]),
+                  ),
+                ),
+              ]),
+            ),
+            const SizedBox(height: 8),
+
+            // ---------------------------------------------------------- BOTTOM SUMMARY & ACTIONS (Gaya Ketoko)
+            AppCard(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Expanded(
+                    flex: 6,
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Wrap(spacing: 6, runSpacing: 6, children: [
+                        OutlinedButton(
+                          style: OutlinedButton.styleFrom(padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8), minimumSize: Size.zero),
+                          onPressed: (_selectedCartIdx >= 0 && _selectedCartIdx < _cart.length)
+                              ? () => setState(() {
+                                    _cart.removeAt(_selectedCartIdx);
+                                    if (_selectedCartIdx >= _cart.length) _selectedCartIdx = _cart.length - 1;
+                                  })
+                              : null,
+                          child: const Text('Hapus Detail', style: TextStyle(fontSize: 12)),
+                        ),
+                        OutlinedButton(
+                          style: OutlinedButton.styleFrom(padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8), minimumSize: Size.zero),
+                          onPressed: (_selectedCartIdx >= 0 && _selectedCartIdx < _cart.length) ? () => _editLine(_selectedCartIdx) : null,
+                          child: const Text('Detail Item [F3]', style: TextStyle(fontSize: 12)),
+                        ),
+                        OutlinedButton(
+                          style: OutlinedButton.styleFrom(padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8), minimumSize: Size.zero),
+                          onPressed: _editAdjustments,
+                          child: const Text('Potongan / Pajak / Biaya', style: TextStyle(fontSize: 12)),
+                        ),
+                      ]),
+                      const SizedBox(height: 6),
+                      Text(
+                        'Pajak: ${(_taxRateBp / 100).toStringAsFixed(_taxRateBp % 100 == 0 ? 0 : 2)}%   ·   Catatan: ${_notes.isEmpty ? '-' : _notes}',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(fontSize: 12, color: context.mutedColor),
+                      ),
+                    ]),
+                  ),
+                  const SizedBox(width: 16),
+                  SizedBox(
+                    width: 410,
+                    child: Wrap(spacing: 16, runSpacing: 4, alignment: WrapAlignment.end, children: [
+                      _MiniStat('Sub Total', Money.format(_subtotal)),
+                      _MiniStat('Potongan', Money.format(_lineDiscounts + _billDiscount), color: (_lineDiscounts + _billDiscount) > 0 ? AppColors.danger : null),
+                      _MiniStat('Pajak', Money.format(_tax)),
+                      _MiniStat('Biaya Lain', Money.format(_extraFee)),
+                    ]),
+                  ),
+                ]),
+                Padding(padding: const EdgeInsets.symmetric(vertical: 8), child: Divider(height: 1, color: context.cardBorder)),
+                Row(children: [
+                  OutlinedButton.icon(
+                    onPressed: _cart.isEmpty ? null : _clearWithConfirm,
+                    icon: const Icon(Icons.add, size: 17),
+                    label: const Text('Baru'),
+                  ),
+                  const SizedBox(width: 8),
+                  FilledButton.icon(
+                    onPressed: _cart.isEmpty || _saving ? null : _openPayment,
+                    icon: _saving
+                        ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
+                        : const Icon(Icons.payments_rounded, size: 18),
+                    label: Text(_saving ? 'Menyimpan...' : 'Bayar & Simpan [F12]'),
+                  ),
+                  const SizedBox(width: 8),
+                  OutlinedButton.icon(
+                    onPressed: _cart.isEmpty ? null : _holdCart,
+                    icon: const Icon(Icons.pause_circle_outline, size: 17),
+                    label: const Text('Pending [Ctrl+1]'),
+                  ),
+                  const SizedBox(width: 8),
+                  OutlinedButton.icon(
+                    onPressed: _openHeldList,
+                    icon: const Icon(Icons.shopping_cart_outlined, size: 17),
+                    label: const Text('Dft. Pending [Ctrl+2]'),
+                  ),
+                  const Spacer(),
+                  OutlinedButton.icon(
+                    onPressed: () => context.go('/app/sales'),
+                    icon: const Icon(Icons.undo_rounded, size: 17),
+                    label: const Text('Tutup'),
+                  ),
+                ]),
               ]),
             ),
           ]),
         ),
       ),
     );
+  }
+}
+
+class _MiniStat extends StatelessWidget {
+  const _MiniStat(this.label, this.value, {this.color});
+  final String label, value;
+  final Color? color;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(mainAxisSize: MainAxisSize.min, children: [
+      Text('$label : ', style: TextStyle(fontSize: 12, color: context.mutedColor)),
+      Text(value, style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w800, color: color)),
+    ]);
   }
 }
 
@@ -850,65 +1089,6 @@ class _ProductCard extends StatelessWidget {
         ),
       ),
     );
-  }
-}
-
-class _CartRow extends StatelessWidget {
-  const _CartRow({required this.line, required this.onMinus, required this.onPlus, required this.onEdit, required this.onRemove});
-  final CartLine line;
-  final VoidCallback onMinus, onPlus, onEdit, onRemove;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.fromLTRB(9, 7, 5, 7),
-      decoration: BoxDecoration(color: context.softBg, borderRadius: BorderRadius.circular(9)),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Row(children: [
-          Expanded(child: Text(line.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700))),
-          InkWell(borderRadius: BorderRadius.circular(4), onTap: onEdit, child: const Padding(padding: EdgeInsets.all(3), child: Icon(Icons.edit_outlined, size: 15, color: AppColors.slate))),
-          InkWell(borderRadius: BorderRadius.circular(4), onTap: onRemove, child: const Padding(padding: EdgeInsets.all(3), child: Icon(Icons.close, size: 16, color: AppColors.danger))),
-        ]),
-        const SizedBox(height: 4),
-        Row(children: [
-          Container(
-            height: 27,
-            decoration: BoxDecoration(color: context.cardBg, borderRadius: BorderRadius.circular(6), border: Border.all(color: context.cardBorder)),
-            child: Row(children: [
-              InkWell(onTap: onMinus, child: const SizedBox(width: 26, height: 27, child: Icon(Icons.remove, size: 14))),
-              Container(width: 32, alignment: Alignment.center, child: Text('${line.qty}', style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w800))),
-              InkWell(onTap: onPlus, child: const SizedBox(width: 26, height: 27, child: Icon(Icons.add, size: 14))),
-            ]),
-          ),
-          const SizedBox(width: 6),
-          InkWell(borderRadius: BorderRadius.circular(4), onTap: onEdit, child: Container(padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4), decoration: BoxDecoration(color: context.cardBg, borderRadius: BorderRadius.circular(5), border: Border.all(color: context.cardBorder)), child: Row(mainAxisSize: MainAxisSize.min, children: [Text(line.unitName, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600)), const Icon(Icons.arrow_drop_down, size: 15)]))),
-          const SizedBox(width: 6),
-          Expanded(child: Text('@ ${Money.format(line.price)}${line.maxQty != null ? ' · sisa ${line.maxQty}' : ''}', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11, color: context.mutedColor))),
-          Text(Money.format(line.net), style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w800)),
-        ]),
-        if (line.discount > 0 || line.notes.isNotEmpty)
-          Padding(
-            padding: const EdgeInsets.only(top: 3),
-            child: Text([if (line.discount > 0) 'Diskon -${Money.format(line.discount)}', if (line.notes.isNotEmpty) 'Catatan: ${line.notes}'].join('  ·  '), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 10.5, color: AppColors.danger, fontWeight: FontWeight.w600)),
-          ),
-      ]),
-    );
-  }
-}
-
-class _TotalRow extends StatelessWidget {
-  const _TotalRow({required this.label, required this.value, this.color, this.onTap});
-  final String label, value;
-  final Color? color;
-  final VoidCallback? onTap;
-  @override
-  Widget build(BuildContext context) {
-    final row = Padding(padding: const EdgeInsets.symmetric(vertical: 3), child: Row(children: [
-      Expanded(child: Text(label, style: TextStyle(fontSize: 12.5, color: context.mutedColor))),
-      if (onTap != null) const Padding(padding: EdgeInsets.only(right: 4), child: Icon(Icons.edit_outlined, size: 12, color: AppColors.slate)),
-      Text(value, style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: color)),
-    ]));
-    return onTap == null ? row : InkWell(onTap: onTap, child: row);
   }
 }
 
